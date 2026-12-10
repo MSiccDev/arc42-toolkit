@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { explicitOnly, IMPLICIT_SKILLS, loadSkills, NOTICE_FILES, packageVersion, stampProvenance } from "../src/bundle.js";
+import { lintLanguages, lintTemplate, renderWorkflow, workflowReplacements, LINT_SCRIPT, LINT_LANGUAGES } from "../src/lint.js";
 import { MANIFEST_PATH } from "../src/manifest.js";
 import { TOOLS } from "../src/registry.js";
 import { CONSISTENCY_RULES, Q42_TAGS } from "../src/sync.js";
@@ -66,6 +67,35 @@ describe("bundled skills", () => {
   it("ship the repository's LICENSE", () => {
     expect(NOTICE_FILES.map(([, bundled]) => bundled)).toEqual(["LICENSE"]);
     expect(src("installer/LICENSE")).toBe(src("LICENSE"));
+  });
+});
+
+describe("bundled consistency linter", () => {
+  const repoLanguages = readdirSync(join(REPO, "scripts", "languages"))
+    .filter((n) => n.endsWith(".json"))
+    .map((n) => n.slice(0, -5))
+    .sort();
+
+  it("ships the repository's language files, and no others", () => {
+    expect(lintLanguages()).toEqual(repoLanguages);
+  });
+
+  it.each([LINT_SCRIPT, ...repoLanguages.map((c) => `${LINT_LANGUAGES}/${c}.json`), "templates/arc42-lint.yml"])("ships %s unchanged", (path) => {
+    expect(src(`installer/lint/${path}`)).toBe(src(path));
+  });
+
+  it("can render templates/arc42-lint.yml: every replaced string occurs as often as expected", () => {
+    const template = src("templates/arc42-lint.yml");
+    for (const [from, , count] of workflowReplacements("docs", "en")) {
+      expect(template.split(from).length - 1, from).toBe(count);
+    }
+    expect(() => renderWorkflow(template, "docs", "en")).not.toThrow();
+    expect(lintTemplate()).toBe(template);
+  });
+
+  it.each(["install.md", "installer/README.md"])("%s lists the bundled languages for --lang", (path) => {
+    const list = one(src(path), /Languages for `--lang`: ((?:`[a-z-]+`(?:, )?)+)\./, path);
+    expect(list.split(", ").map((c) => c.replace(/`/g, "")).sort()).toEqual(repoLanguages);
   });
 });
 

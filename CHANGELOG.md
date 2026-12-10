@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 | Artifact | Description |
 |---|---|
 | `installer/` | npm package `@msiccdev/arc42-toolkit` (not published yet): `init`, `update`, `doctor` and `tools` install the `arc42-*` skills per repository for Claude Code, Codex, GitHub Copilot and other agents, add a toolkit block to `AGENTS.md` (and `CLAUDE.md`), and never overwrite local edits. Adapted from the `@msiccdev/ai-context-kit` installer (OpenSpec change `add-npm-installer`) |
+| `installer/` `init --lint [--lang <code>]` | Installs `scripts/arc42-lint.py`, its language files and `.github/workflows/arc42-lint.yml`, set up for the repository's docs folder and language, and keeps them current like the skills. The `AGENTS.md` block shows the lint command. Includes a Python smoke test of the installed linter on Linux, Windows and macOS (OpenSpec change `add-installer-lint-option`) |
 | `install.md` | Instructions an agent follows to run the installer |
 | `.github/workflows/installer.yml`, `installer-drift.yml` | Installer tests on Linux, Windows and macOS; drift tests when skills or docs change |
 
@@ -25,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 | Artifact | Change |
 |---|---|
 | `.github/scripts/validate-skills.py` | Also checks that `installer/package.json` and `installer/package-lock.json` carry the plugin version |
+| `templates/arc42-lint.yml` | The run step reads `docs_path`, `lang` and `strict` from environment variables instead of having them pasted into the shell script, so characters such as `$` or `` ` `` in a value are not interpreted by the shell |
+| `.github/workflows/installer.yml`, `installer-drift.yml` | Also run when `scripts/**` or `templates/**` change |
 
 ---
 

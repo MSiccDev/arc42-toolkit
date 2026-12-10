@@ -9,6 +9,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "skills/**"
+      - "scripts/**"
+      - "templates/**"
       - "AGENTS.md"
       - "README.md"
       - "install.md"

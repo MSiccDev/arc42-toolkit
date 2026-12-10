@@ -16,7 +16,7 @@ export const HELP = `Usage:
 
 Tool ids: claude, codex, github-copilot, agents. --docs defaults to docs.
 --lint installs the consistency linter and its GitHub Actions workflow;
---lang sets its documentation language (en, de, fr, it, es, pt; default en).`;
+--lang sets its documentation language (default en; an unknown code lists the others).`;
 
 type Command = (io: Io, args: { positionals: string[]; values: Record<string, unknown> }) => number;
 

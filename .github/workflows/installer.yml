@@ -8,6 +8,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "installer/**"
+      # The installer ships the linter; the Python smoke test runs it on every OS.
+      - "scripts/**"
+      - "templates/**"
       - ".github/workflows/installer.yml"
   workflow_dispatch:
 

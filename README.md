@@ -61,7 +61,7 @@ The installer copies the `arc42-*` skills into each tool's skills folder, adds a
 | GitHub Copilot | `github-copilot` | `.github/skills/` | `/arc42-section-01` |
 | Any other tool (shared .agents/skills) | `agents` | `.agents/skills/` | `/arc42-section-01` |
 
-Keep your arc42 docs somewhere other than `docs/`? Add `--docs <folder>`. To have an agent run the installer for you, give it [`install.md`](install.md). Commands and details: [`installer/README.md`](installer/README.md).
+Keep your arc42 docs somewhere other than `docs/`? Add `--docs <folder>`. Want the [consistency linter](#consistency-linting) and its GitHub Actions workflow too? Add `--lint --lang <code>`. To have an agent run the installer for you, give it [`install.md`](install.md). Commands and details: [`installer/README.md`](installer/README.md).
 
 The plugins below install the toolkit per user instead.
 
@@ -359,9 +359,11 @@ Exit code `0` = clean, `1` = issues found.
 
 ### GitHub Actions
 
+The easiest way to get the linter and its workflow into your project is the per-repository installer: `npx @msiccdev/arc42-toolkit@latest init --tools <ids> --lint --lang <code>` installs `scripts/arc42-lint.py`, the language files and `.github/workflows/arc42-lint.yml`, set up for your docs folder and language, and `update` keeps them current (see [Install the toolkit](#1-install-the-toolkit) and [`installer/README.md`](installer/README.md)).
+
 Copy `templates/arc42-lint.yml` from this repo to `.github/workflows/arc42-lint.yml` in your project. It runs automatically when files under `docs/**` change.
 
-**To use in your own project:** copy the entire `scripts/` directory (script + languages) and `templates/arc42-lint.yml` (to `.github/workflows/arc42-lint.yml`) into your repo. No Python dependencies to install — stdlib only.
+**To copy by hand instead:** copy the entire `scripts/` directory (script + languages) and `templates/arc42-lint.yml` (to `.github/workflows/arc42-lint.yml`) into your repo. No Python dependencies to install — stdlib only.
 
 ### Adding a language
 
