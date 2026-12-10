@@ -1,0 +1,21 @@
+schema: spec-driven
+
+# Pointers only; the content lives in the files named here.
+context: |
+  Project context and conventions: AGENTS.md (read it first), then CONTRIBUTING.md.
+  OpenSpec covers the npm installer in installer/ only. Skill content in skills/ is plain
+  markdown and changes without an OpenSpec change.
+  Capability specs live in openspec/specs/ and are updated by archiving each change.
+  The installer follows @msiccdev/ai-context-kit's installer (MSiccDev/ai-context-kit,
+  installer/ and docs/adr/ADR-013, ADR-017, ADR-018) unless a design says otherwise.
+  Every behavior must work on Linux, macOS and Windows.
+
+rules:
+  proposal:
+    - Name the installer commands, files written into user repositories, and repository files (skills/, scripts/, templates/, AGENTS.md) the change touches.
+  design:
+    - For each part taken from ai-context-kit's installer, say whether it is copied, adapted or dropped.
+    - Confirm the test seams with the user before tasks are written.
+  tasks:
+    - Slice tasks vertically, so each task leaves the installer building and its tests passing.
+    - End with tasks that update CHANGELOG.md, README.md and CONTRIBUTING.md where the change affects them.
