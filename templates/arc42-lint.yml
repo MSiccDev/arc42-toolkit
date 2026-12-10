@@ -52,11 +52,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run arc42 consistency linter
+        # Inputs reach the script as environment variables, never pasted into it,
+        # so the shell does not interpret characters such as $ or ` in a value.
+        env:
+          DOCS_PATH: ${{ github.event.inputs.docs_path || 'docs' }}
+          DOC_LANG: ${{ github.event.inputs.lang || 'en' }}
+          STRICT: ${{ github.event.inputs.strict }}
         run: |
-          DOCS_PATH="${{ github.event.inputs.docs_path || 'docs' }}"
-          DOC_LANG="${{ github.event.inputs.lang || 'en' }}"
           STRICT_FLAG=""
-          if [ "${{ github.event.inputs.strict }}" = "true" ]; then
+          if [ "$STRICT" = "true" ]; then
             STRICT_FLAG="--strict"
           fi
           python scripts/arc42-lint.py "$DOCS_PATH" --lang "$DOC_LANG" --format github $STRICT_FLAG

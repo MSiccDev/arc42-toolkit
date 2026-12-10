@@ -1,4 +1,5 @@
-// Copies the toolkit's arc42-* skills and LICENSE into installer/ for packaging.
+// Copies the toolkit's arc42-* skills, LICENSE and the consistency linter (script,
+// language files, workflow template) into installer/ for packaging.
 import { copyFileSync, cpSync, existsSync, readdirSync, rmSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,4 +21,22 @@ for (const name of readdirSync(source).sort()) {
   count += 1;
 }
 copyFileSync(join(here, "..", "..", "LICENSE"), join(here, "..", "LICENSE"));
-console.log(`bundle-skills: ${count} skills bundled, LICENSE copied`);
+
+// The linter keeps its repository layout under lint/, so lint/scripts/languages/ sits
+// beside lint/scripts/arc42-lint.py as it must in an installed repository.
+const repo = join(here, "..", "..");
+const lint = join(here, "..", "lint");
+rmSync(lint, { recursive: true, force: true });
+const lintFiles = [
+  "scripts/arc42-lint.py",
+  ...readdirSync(join(repo, "scripts", "languages"))
+    .filter((n) => n.endsWith(".json"))
+    .sort()
+    .map((n) => `scripts/languages/${n}`),
+  "templates/arc42-lint.yml",
+];
+for (const rel of lintFiles) {
+  mkdirSync(dirname(join(lint, rel)), { recursive: true });
+  copyFileSync(join(repo, rel), join(lint, rel));
+}
+console.log(`bundle-skills: ${count} skills bundled, LICENSE copied, ${lintFiles.length} linter files bundled`);

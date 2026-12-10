@@ -5,6 +5,7 @@ import { DEFAULT_DOCS, MANIFEST_PATH, readManifest, serializeManifest, sha256, t
 import { readBlock, writeBlock } from "./markers.js";
 import { findTool, type Tool } from "./registry.js";
 import { guard, UnsafePathError } from "./paths.js";
+import { lintFiles, LINT_SCRIPT, LINT_WORKFLOW, type LintSettings } from "./lint.js";
 
 export const NEW_SUFFIX = ".arc42-toolkit-new";
 
@@ -31,7 +32,7 @@ export interface Plan {
   blocks: Map<string, string>;
 }
 
-export function plan(tools: Tool[], version: string, docs: string): Plan {
+export function plan(tools: Tool[], version: string, docs: string, lint?: LintSettings): Plan {
   const files = new Map<string, string>();
   const skills = loadSkills();
   const dirs = new Map<string, Tool[]>();
@@ -48,8 +49,9 @@ export function plan(tools: Tool[], version: string, docs: string): Plan {
     }
     for (const [installed, bundled] of NOTICE_FILES) files.set(`${dir}/${installed}`, loadNotice(bundled));
   }
+  if (lint) for (const [path, text] of lintFiles(docs, lint.lang)) files.set(path, text);
   const blocks = new Map<string, string>();
-  blocks.set("AGENTS.md", agentsBlock(tools, docs));
+  blocks.set("AGENTS.md", agentsBlock(tools, docs, lint));
   if (tools.some((t) => t.claudeBridge)) blocks.set("CLAUDE.md", "@AGENTS.md");
   return { files, blocks };
 }
@@ -71,7 +73,7 @@ export const Q42_TAGS = "`#reliable` `#flexible` `#efficient` `#usable` `#safe` 
 
 export const README_URL = "https://github.com/MSiccDev/arc42-toolkit#readme";
 
-export function agentsBlock(tools: Tool[], docs: string = DEFAULT_DOCS): string {
+export function agentsBlock(tools: Tool[], docs: string = DEFAULT_DOCS, lint?: LintSettings): string {
   const first = tools[0];
   const invoke = (skill: string) => (first ? first.invoke(skill) : `/${skill}`);
   const lines = [
@@ -96,6 +98,14 @@ export function agentsBlock(tools: Tool[], docs: string = DEFAULT_DOCS): string 
   if (docs !== DEFAULT_DOCS) {
     lines.push(`- The skills' examples use \`docs/\`; in this repository, use \`${docs}/\` instead.`);
   }
+  if (lint) {
+    lines.push(
+      "",
+      "### Consistency linter",
+      `- Run \`python ${LINT_SCRIPT} ${docs} --lang ${lint.lang}\` (Python 3.8 or later, standard library only); add \`--strict\` to treat warnings as errors. \`${invoke("arc42-lint")}\` runs it when it is present.`,
+      `- \`${LINT_WORKFLOW}\` runs it on pushes and pull requests that change \`${docs}/\`.`,
+    );
+  }
   lines.push(
     "",
     "### Cross-section consistency",
@@ -114,16 +124,18 @@ export interface SyncOptions {
   force?: boolean;
   /** arc42 documentation folder; kept from the previous manifest, else docs. */
   docs?: string;
+  /** Consistency linter settings; absent means no linter. init and update decide, from flags and the manifest. */
+  lint?: LintSettings;
 }
 
 /** Applies the plan with the update rule and writes the manifest. */
-export function sync({ root, tools, force = false, docs }: SyncOptions): Event[] {
+export function sync({ root, tools, force = false, docs, lint }: SyncOptions): Event[] {
   const version = packageVersion();
   const previous = readManifest(root);
   const known = new Map<string, ManifestFile>((previous?.files ?? []).map((f) => [f.path, f]));
   const knownBlocks = new Map<string, ManifestFile>((previous?.blocks ?? []).map((f) => [f.path, f]));
   const docsFolder = docs ?? previous?.docs ?? DEFAULT_DOCS;
-  const desired = plan(tools, version, docsFolder);
+  const desired = plan(tools, version, docsFolder, lint);
   const events: Event[] = [];
   const files: ManifestFile[] = [];
   const blocks: ManifestFile[] = [];
@@ -232,6 +244,7 @@ export function sync({ root, tools, force = false, docs }: SyncOptions): Event[]
     files,
     blocks,
     docs: docsFolder,
+    ...(lint ? { lint: { lang: lint.lang } } : {}),
   };
   const manifestText = serializeManifest(manifest);
   try {

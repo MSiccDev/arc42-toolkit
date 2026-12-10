@@ -121,7 +121,7 @@ describe("package metadata", () => {
     expect(pkg.version).toBe(JSON.parse(src(".claude-plugin/plugin.json")).version);
   });
 
-  it("packs only the built CLI, the bundled skills, the license and the README", () => {
+  it("packs only the built CLI, the bundled skills and linter, the license and the README", () => {
     const out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
       cwd: join(REPO, "installer"),
       encoding: "utf8",
@@ -129,11 +129,14 @@ describe("package metadata", () => {
     });
     const files: string[] = JSON.parse(out)[0].files.map((f: { path: string }) => f.path);
     for (const f of files) {
-      expect(f === "package.json" || f === "README.md" || f === "LICENSE" || f.startsWith("dist/") || /^skills\/arc42-[^/]+\//.test(f)).toBe(true);
+      expect(f === "package.json" || f === "README.md" || f === "LICENSE" || f.startsWith("dist/") || /^skills\/arc42-[^/]+\//.test(f) || /^lint\/(scripts|templates)\//.test(f)).toBe(true);
     }
     expect(files).toContain("dist/cli.js");
     expect(files).toContain("skills/arc42-section-01/SKILL.md");
     expect(files).toContain("README.md");
+    expect(files).toContain("lint/scripts/arc42-lint.py");
+    expect(files).toContain("lint/scripts/languages/en.json");
+    expect(files).toContain("lint/templates/arc42-lint.yml");
     expect(files.filter((f) => f.startsWith("dist/") && f.endsWith(".test.js"))).toEqual([]);
   });
 });
