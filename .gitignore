@@ -1,3 +1,10 @@
 .DS_Store
 .github/instructions/awesome-arc42-copilot_project.instructions.md
 .github/instructions/awesome-arc42-copilot_project.validation.md
+
+# OpenSpec's generated skills: each contributor generates them with
+# `openspec init --tools claude,codex --scope project`. Not committed, so
+# installers that scan this repository (such as skills.sh) offer only arc42-* skills.
+.agents/skills/openspec*/
+.agents/skills/.openspec-target
+.claude/skills/openspec*

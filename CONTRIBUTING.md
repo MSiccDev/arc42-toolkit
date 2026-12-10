@@ -110,6 +110,18 @@ Make arc42 Toolkit global!
 - Ensure markdown formatting is correct
 - Check that examples are clear and accurate
 
+### 4. Changes to the npm installer
+The npm installer (`installer/`, in progress) is planned and built with [OpenSpec](https://github.com/Fission-AI/OpenSpec), following its default spec-driven workflow: each change in `openspec/changes/` has a proposal, specs, a design and tasks, and archiving a change updates `openspec/specs/`. Skill content in `skills/` doesn't need OpenSpec.
+
+To work on the installer, install the OpenSpec CLI once, then generate its skills for your tools:
+
+```bash
+npm install -g @fission-ai/openspec@latest
+openspec init --tools claude,codex --scope project
+```
+
+The generated `openspec-*` skill folders are git-ignored on purpose. Committing them would make installers that scan this repository, such as skills.sh, offer them to toolkit users.
+
 ---
 
 ## Contribution Process
