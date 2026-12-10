@@ -160,6 +160,8 @@ All contributions should meet these standards:
 - **Structure:** Follows existing file organization
 - **Links:** All links work and point to correct resources
 - **Examples:** Code examples use proper syntax highlighting
+- **Skill frontmatter:** Valid YAML — quote the `description` if it contains `: `. Run `pip install pyyaml && python .github/scripts/validate-skills.py` before opening a PR (CI runs it too)
+- **Versions:** When releasing, bump `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `.codex-plugin/plugin.json` together
 
 ### ✅ Documentation Requirements
 

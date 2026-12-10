@@ -1,6 +1,6 @@
 {
   "name": "arc42-toolkit",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "Provider-agnostic AI skills for creating professional arc42 software architecture documentation. Covers all 12 arc42 sections, cross-section quality review, and automated consistency linting.",
   "author": {
     "name": "MSiccDev Software Development",
