@@ -47,10 +47,25 @@ The installer SHALL make `.github/workflows/arc42-lint.yml` from the bundled `te
 - **THEN** the workflow's path filters are `docs/architecture/**`
 - **AND** its `docs_path` default and fallback are `docs/architecture`
 
+#### Scenario: Values reach the linter unexpanded
+- **WHEN** the installed workflow runs
+- **THEN** its run step reads the docs folder, language and strict flag from environment variables, and the script contains no `${{ }}` expression
+
 #### Scenario: Docs folder changed later
 - **GIVEN** an unedited workflow installed with `--docs docs`
 - **WHEN** the user runs `arc42-toolkit init --docs documentation`
 - **THEN** the workflow is rewritten with `documentation`
+
+### Requirement: Docs folder for the linter
+When the linter is installed or requested, the docs folder SHALL contain only letters, digits, `.`, `_`, `-` and `/`, so it needs no escaping in the workflow and adds no glob characters to its path filters.
+
+#### Scenario: Docs folder unsafe for the workflow
+- **WHEN** the user runs `arc42-toolkit init --tools claude --docs 'docs/$guide' --lint`
+- **THEN** the command writes nothing, names the allowed characters and exits with code 2
+
+#### Scenario: Plain docs folder without the linter
+- **WHEN** the user runs `arc42-toolkit init --tools claude --docs 'docs/my guide'`
+- **THEN** the installation succeeds and the toolkit block names `docs/my guide`
 
 ### Requirement: Linter in the toolkit block
 When the linter is installed, the toolkit block in `AGENTS.md` SHALL contain the command that runs it on the docs folder with the recorded language, and SHALL name its workflow. Without the linter, the block SHALL not mention it.

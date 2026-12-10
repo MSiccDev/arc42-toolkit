@@ -8,6 +8,7 @@ The toolkit ships a stdlib-only consistency linter (`scripts/arc42-lint.py`, wit
 
 - New `init` options:
   - `--lint` installs the linter, its language files and the workflow. Without it, nothing lint-related is written.
+  - With `--lint`, the docs folder may contain only letters, digits, `.`, `_`, `-` and `/`, so it can be written into the workflow safely.
   - `--lang <code>` sets the documentation language used by the workflow and named in the toolkit block. It defaults to `en`. It is accepted only with `--lint`, or when a previous run installed the linter. The code must match a bundled language file.
 - `update` reinstalls the linter when the manifest records it, with the recorded language.
 - `init` without `--lint` keeps a linter that a previous run installed, as it keeps tools.
@@ -22,7 +23,7 @@ The toolkit ships a stdlib-only consistency linter (`scripts/arc42-lint.py`, wit
   - `installer/**` (bundling, `init`, `update`, the toolkit block, the manifest, tests);
   - `installer/README.md` and `install.md` (the new options);
   - `README.md` (the linter section mentions the installer);
-  - `templates/arc42-lint.yml` (only if its header must change so the installer can render it; its behavior stays the same);
+  - `templates/arc42-lint.yml`: the run step reads `docs_path`, `lang` and `strict` from environment variables instead of having them pasted into the shell script, so no value is expanded by the shell. The workflow otherwise behaves as before;
   - `CHANGELOG.md`, `CONTRIBUTING.md`;
   - `.github/workflows/installer-drift.yml` (also runs when `scripts/**` or `templates/**` change).
   - `scripts/arc42-lint.py`, `scripts/languages/` and `skills/` are read at build time and not changed.

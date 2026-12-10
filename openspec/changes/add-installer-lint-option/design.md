@@ -46,7 +46,9 @@ The installer makes the workflow from the bundled template by replacing exact st
 - `default: 'en'` (once) and `|| 'en'` (once) take the language;
 - the comment block from `# To use this in your own project:` to the line before `# No Python dependencies` becomes a note that the file was written by `arc42-toolkit` and that `init --docs` and `init --lang` change it.
 
-If any count is wrong, the build fails rather than writing a half-edited workflow. A drift test checks the counts against `templates/arc42-lint.yml`, so a template change that breaks rendering fails CI in this repository first. Values are written inside single quotes; `--docs` already rejects paths outside the repository, and the renderer also rejects a docs path containing `'`.
+If any count is wrong, the build fails rather than writing a half-edited workflow. A drift test checks the counts against `templates/arc42-lint.yml`, so a template change that breaks rendering fails CI in this repository first. Two measures keep the values from being misread, following a Codex review finding:
+- **The template stops pasting expressions into the script.** Today the run step contains `DOCS_PATH="${{ github.event.inputs.docs_path || 'docs' }}"`. Actions substitutes the value into the shell source, so a `$`, backtick or `"` in it is interpreted by Bash. A docs folder `docs/$guide` would lint `docs/`, and a value typed into the manual-run form could run commands. The step will set `DOCS_PATH`, `DOC_LANG` and `STRICT` under `env:` and use `"$DOCS_PATH"`, `"$DOC_LANG"` and `"$STRICT"` in the script, as GitHub's security guidance for workflows recommends. This is a change to `templates/arc42-lint.yml` itself, so copies made by hand benefit too. The renderer's replacements move to the `env:` lines; the counts stay the same.
+- **The docs folder must be plain.** With `--lint`, `init` accepts only docs folders made of `A-Z a-z 0-9 . _ - /`, on top of the existing relative-path check. The value then needs no escaping in YAML single quotes, and no glob characters (`* ? [ ] !`) get into the `paths` filter. Anything else is a usage error (exit code 2) that names the allowed characters. Without `--lint` the docs folder is only written into `AGENTS.md`, so the existing check stays enough there. A manifest whose recorded docs folder breaks this rule while a linter is recorded is rejected like any other invalid manifest.
 
 Because the docs folder and the language are part of the rendered content, changing either rewrites the workflow on the next `init`. That goes through the update rule like any other change, so an edited workflow gets a `.arc42-toolkit-new` copy.
 
@@ -72,13 +74,14 @@ The manifest gains an optional `lint: { lang: string }`. `schemaVersion` stays 1
 | `sync.ts` `agentsBlock()` | Adapted | Adds "### Consistency linter" |
 | `manifest.ts` | Adapted | Optional `lint` field |
 | `scripts/bundle-skills.mjs` | Adapted | Copies the linter files |
+| `templates/arc42-lint.yml` | Changed in this repository | Values passed through `env:` (see Rendering the workflow) |
 | Update rule, path guard, `doctor` | Unchanged | `doctor` already reports missing and edited manifest files, linter files included |
 
 ### Test seams
 
 Confirmed with the user:
 - **Command level:** the seams already used by `add-npm-installer`, `cli` and `cliWith` against temporary repositories. Every spec scenario is a test here.
-- **Unit level:** the workflow renderer, against the bundled template: replaced values, untouched lines, the count check.
+- **Unit level:** the workflow renderer, against the bundled template: replaced values, untouched lines, the count check, a rejected docs folder such as `docs/$guide`, and no `${{` inside the run script.
 - **Drift tests:** the bundled linter files equal `scripts/` and `templates/`; every string the renderer replaces occurs the expected number of times in `templates/arc42-lint.yml`; the language list in `install.md` and `installer/README.md` matches `scripts/languages/`.
 - **Packaging:** the `npm pack --dry-run` file list includes `lint/`.
 - **Python smoke test:** one test installs with `--lint` into a temporary repository, adds a small docs folder and runs the installed `scripts/arc42-lint.py` with Python (`python3`, `python` or `py -3`, whichever is found). It checks the exit code and that the `languages/` lookup works for a non-English language. It runs on Linux, Windows and macOS in the installer workflow. Locally it is skipped when no Python is found; in CI (`CI` set) a missing Python fails it, so it cannot pass by being skipped.
