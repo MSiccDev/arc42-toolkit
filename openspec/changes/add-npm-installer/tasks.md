@@ -44,8 +44,8 @@
 
 ## 7. CI and version sync
 
-- [ ] 7.1 Add `.github/workflows/installer.yml`, the ai-context-kit matrix (Linux on Node.js 22.12.0 and 24; Windows and macOS on Node.js 24) running `npm audit`, the type check and `npm test` on `installer/**` changes. Verify that it runs green on the pull request
-- [ ] 7.2 Add `.github/workflows/installer-drift.yml` (one Linux job on changes to `skills/**`, `AGENTS.md`, `README.md`, `install.md` and `LICENSE`). Verify that it runs green on the pull request
+- [x] 7.1 Add `.github/workflows/installer.yml`, the ai-context-kit matrix (Linux on Node.js 22.12.0 and 24; Windows and macOS on Node.js 24) running `npm audit`, the type check and `npm test` on `installer/**` changes. Verify that it runs green on the pull request
+- [x] 7.2 Add `.github/workflows/installer-drift.yml` (one Linux job on changes to `skills/**`, `AGENTS.md`, `README.md`, `install.md` and `LICENSE`). Verify that it runs green on the pull request
 - [x] 7.3 Extend `.github/scripts/validate-skills.py` to check `installer/package.json` and both version fields in `installer/package-lock.json`. Verify that it fails on a mismatched version and passes when the versions agree
 - [x] 7.4 Add a `CHANGELOG.md` entry under `[Unreleased]`. Verify that `openspec validate add-npm-installer --strict` passes
 
