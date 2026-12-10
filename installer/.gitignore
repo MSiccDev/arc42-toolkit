@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Bundled at build time from the repository (scripts/bundle-skills.mjs)
+skills/
+LICENSE

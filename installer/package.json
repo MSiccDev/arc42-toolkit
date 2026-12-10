@@ -1,0 +1,47 @@
+{
+  "name": "@msiccdev/arc42-toolkit",
+  "version": "1.1.2",
+  "description": "Per-repository installer for the arc42 Toolkit's architecture documentation skills across Claude Code, Codex, GitHub Copilot and other agents",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "arc42-toolkit": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MSiccDev/arc42-toolkit.git",
+    "directory": "installer"
+  },
+  "homepage": "https://github.com/MSiccDev/arc42-toolkit#readme",
+  "keywords": [
+    "arc42",
+    "architecture",
+    "documentation",
+    "skills",
+    "claude-code",
+    "codex",
+    "github-copilot"
+  ],
+  "scripts": {
+    "bundle": "node scripts/bundle-skills.mjs",
+    "build": "npm run bundle && tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12",
+    "yaml": "2.9.1"
+  }
+}
