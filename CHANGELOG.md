@@ -10,6 +10,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 
 ---
 
+## [1.1.2] — 2026-12-10
+
+### Fixed
+
+| Artifact | Change |
+|---|---|
+| `arc42-section-05` → `1.0.2` | Frontmatter `description` is now quoted. The unquoted `: ` made the frontmatter invalid YAML, so installers that parse it skipped the skill ([#16](https://github.com/MSiccDev/arc42-toolkit/issues/16), [#19](https://github.com/MSiccDev/arc42-toolkit/issues/19), fixed in [#18](https://github.com/MSiccDev/arc42-toolkit/pull/18)) |
+| `.codex-plugin/plugin.json`, `.claude-plugin/marketplace.json` | Plugin version aligned with `.claude-plugin/plugin.json` (were `1.1.0` and `1.0.0`) |
+
+### Added
+
+| Artifact | Description |
+|---|---|
+| `.github/workflows/validate-skills.yml` | CI check on changes to `skills/` or the plugin manifests |
+| `.github/scripts/validate-skills.py` | Checks that every `SKILL.md` frontmatter is valid YAML with `name` (matching its directory), `description` and a semver `version`, and that all three plugin manifests carry the same version |
+
+---
+
 ## [1.1.1] — 2026-07-07
 
 ### Fixed
