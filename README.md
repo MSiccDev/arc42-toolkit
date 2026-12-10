@@ -42,6 +42,29 @@ arc42 is the proven, open-source template for software architecture documentatio
 
 ### 1. Install the toolkit
 
+**Per-repository install (npm)**
+
+> The `@msiccdev/arc42-toolkit` package isn't published on npm yet; it ships with the next release.
+
+Install the skills into a repository, for everyone who works on it and for several AI tools at once:
+
+```bash
+npx @msiccdev/arc42-toolkit@latest init --tools claude,codex
+```
+
+The installer copies the `arc42-*` skills into each tool's skills folder, adds a short toolkit section to `AGENTS.md` (and a `CLAUDE.md` that imports it), and records what it wrote in `.arc42-toolkit/manifest.json`, so `arc42-toolkit update` never overwrites your edits. It requires Node.js 22.12 or later.
+
+| Tool | Id | Skills folder | Start a skill |
+| --- | --- | --- | --- |
+| Claude Code | `claude` | `.claude/skills/` | `/arc42-section-01` |
+| Codex | `codex` | `.agents/skills/` | `$arc42-section-01` |
+| GitHub Copilot | `github-copilot` | `.github/skills/` | `/arc42-section-01` |
+| Any other tool (shared .agents/skills) | `agents` | `.agents/skills/` | `/arc42-section-01` |
+
+Keep your arc42 docs somewhere other than `docs/`? Add `--docs <folder>`. To have an agent run the installer for you, give it [`install.md`](install.md). Commands and details: [`installer/README.md`](installer/README.md).
+
+The plugins below install the toolkit per user instead.
+
 **Claude Code**
 
 ```bash
@@ -159,6 +182,9 @@ arc42-toolkit/
 ├── templates/
 │   └── arc42-lint.yml                 # GitHub Actions workflow template (copy to your project)
 │
+├── installer/                         # npm package @msiccdev/arc42-toolkit (per-repository install)
+├── install.md                         # Instructions for an agent that runs the installer
+└── openspec/                          # OpenSpec changes and specs for the installer
 ```
 
 Generated documentation goes in your project's `docs/` directory. Architecture diagrams are stored as `.puml` files in `docs/diagrams/`.

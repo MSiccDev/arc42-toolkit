@@ -7,6 +7,8 @@ on:
       - 'skills/**'
       - '.claude-plugin/**'
       - '.codex-plugin/**'
+      - 'installer/package.json'
+      - 'installer/package-lock.json'
       - '.github/scripts/validate-skills.py'
       - '.github/workflows/validate-skills.yml'
   pull_request:
@@ -14,6 +16,8 @@ on:
       - 'skills/**'
       - '.claude-plugin/**'
       - '.codex-plugin/**'
+      - 'installer/package.json'
+      - 'installer/package-lock.json'
       - '.github/scripts/validate-skills.py'
       - '.github/workflows/validate-skills.yml'
   workflow_dispatch:

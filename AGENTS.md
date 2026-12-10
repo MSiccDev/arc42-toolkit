@@ -116,6 +116,9 @@ scripts/
 │   languages/                    # Language definitions (en, de, fr, it, es, pt)
 templates/
 │   arc42-lint.yml                # GitHub Actions workflow template (copy to your project)
+installer/                        # npm package @msiccdev/arc42-toolkit (per-repository installer)
+install.md                        # Instructions for an agent that runs the installer
+openspec/                         # OpenSpec changes and specs for the installer (see CONTRIBUTING.md)
 ```
 
 ## Official arc42 Resources
