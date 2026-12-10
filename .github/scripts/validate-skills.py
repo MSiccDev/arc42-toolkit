@@ -8,7 +8,7 @@ Checks:
      as a mapping with string fields `name`, `description` and `version`.
   2. `name` matches the skill's directory name.
   3. `version` is MAJOR.MINOR.PATCH.
-  4. The plugin version is identical in .claude-plugin/plugin.json,
+  4. Each plugin manifest carries a MAJOR.MINOR.PATCH version, identical in .claude-plugin/plugin.json,
      .claude-plugin/marketplace.json and .codex-plugin/plugin.json.
 
 Requires PyYAML (pip install pyyaml). Exits 1 on any failure.
@@ -95,6 +95,11 @@ def check_manifest_versions() -> None:
             error(market, "no 'arc42-toolkit' entry in plugins[]")
         else:
             versions[market] = entries[0].get("version")
+
+    for path, version in list(versions.items()):
+        if not isinstance(version, str) or not SEMVER.match(version):
+            error(path, f"plugin version {version!r} is missing or not MAJOR.MINOR.PATCH")
+            del versions[path]
 
     distinct = set(versions.values())
     if len(distinct) > 1:
