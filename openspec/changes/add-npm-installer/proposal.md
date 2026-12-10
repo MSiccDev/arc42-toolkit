@@ -8,7 +8,7 @@ Today the toolkit installs per user, through the Claude Code, Codex and Copilot 
 
 - New npm package **`@msiccdev/arc42-toolkit`** in `installer/`, with the bin **`arc42-toolkit`**. It needs Node.js 22.12 or later and has no runtime dependencies.
 - New commands:
-  - `init [path] [--tools <ids|all>] [--docs <path>] [--yes]` copies the `arc42-*` skills into each selected tool's skills folder and writes the marker blocks.
+  - `init [path] [--tools <ids|all>] [--docs <path>]` copies the `arc42-*` skills into each selected tool's skills folder and writes the marker blocks.
   - `update [path] [--force]` refreshes what `init` wrote without overwriting local edits.
   - `doctor [path] [--json]` reports problems with the installation.
   - `tools` lists the supported tools.

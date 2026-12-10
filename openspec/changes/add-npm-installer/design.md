@@ -26,7 +26,7 @@ The code is copied into `installer/` here and then adapted. A shared core packag
 
 | ai-context-kit part | Here | Notes |
 | --- | --- | --- |
-| `cli.ts`, `io.ts` | Adapted | Bin `arc42-toolkit`. Options `--tools`, `--docs`, `--yes`, `--force`, `--json`. No `--openspec-telemetry` |
+| `cli.ts`, `io.ts` | Adapted | Bin `arc42-toolkit`. Options `--tools`, `--docs`, `--force`, `--json`. No `--openspec-telemetry`, and no `--yes`: without OpenSpec, `init` asks nothing |
 | `registry.ts` | Copied | Same four tools, ids and folders. Detection paths unchanged |
 | `paths.ts` | Copied | Path guard: no symlinks, no paths outside the repository |
 | `markers.ts` | Adapted | `<!-- ARC42-TOOLKIT:START/END -->`. The YAML marker style is dropped |

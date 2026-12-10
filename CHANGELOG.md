@@ -10,6 +10,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 
 ---
 
+## [Unreleased]
+
+### Added
+
+| Artifact | Description |
+|---|---|
+| `installer/` | npm package `@msiccdev/arc42-toolkit` (not published yet): `init`, `update`, `doctor` and `tools` install the `arc42-*` skills per repository for Claude Code, Codex, GitHub Copilot and other agents, add a toolkit block to `AGENTS.md` (and `CLAUDE.md`), and never overwrite local edits. Adapted from the `@msiccdev/ai-context-kit` installer (OpenSpec change `add-npm-installer`) |
+| `install.md` | Instructions an agent follows to run the installer |
+| `.github/workflows/installer.yml`, `installer-drift.yml` | Installer tests on Linux, Windows and macOS; drift tests when skills or docs change |
+
+### Changed
+
+| Artifact | Change |
+|---|---|
+| `.github/scripts/validate-skills.py` | Also checks that `installer/package.json` and `installer/package-lock.json` carry the plugin version |
+
+---
+
 ## [1.1.2] — 2026-12-10
 
 ### Fixed

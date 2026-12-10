@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate skill frontmatter and plugin manifest versions.
+"""Validate skill frontmatter and manifest versions.
 
 Repository-internal CI check (not part of the distributable scripts/ folder).
 
@@ -8,8 +8,10 @@ Checks:
      as a mapping with string fields `name`, `description` and `version`.
   2. `name` matches the skill's directory name.
   3. `version` is MAJOR.MINOR.PATCH.
-  4. Each plugin manifest carries a MAJOR.MINOR.PATCH version, identical in .claude-plugin/plugin.json,
-     .claude-plugin/marketplace.json and .codex-plugin/plugin.json.
+  4. Each manifest carries a MAJOR.MINOR.PATCH version, identical in
+     .claude-plugin/plugin.json, .claude-plugin/marketplace.json,
+     .codex-plugin/plugin.json, installer/package.json and both version
+     fields of installer/package-lock.json.
 
 Requires PyYAML (pip install pyyaml). Exits 1 on any failure.
 """
@@ -79,13 +81,24 @@ def load_json(path: Path):
 
 
 def check_manifest_versions() -> None:
-    versions: dict[Path, object] = {}
+    # Each entry: (file, label shown in messages, version found).
+    found: list[tuple[Path, str, object]] = []
 
-    for rel in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+    def record(rel: str, label: str, getter) -> None:
         path = ROOT / rel
         data = load_json(path)
         if data is not None:
-            versions[path] = data.get("version")
+            found.append((path, label, getter(data)))
+
+    record(".claude-plugin/plugin.json", ".claude-plugin/plugin.json", lambda d: d.get("version"))
+    record(".codex-plugin/plugin.json", ".codex-plugin/plugin.json", lambda d: d.get("version"))
+    record("installer/package.json", "installer/package.json", lambda d: d.get("version"))
+    record("installer/package-lock.json", "installer/package-lock.json", lambda d: d.get("version"))
+    record(
+        "installer/package-lock.json",
+        'installer/package-lock.json packages[""]',
+        lambda d: d.get("packages", {}).get("", {}).get("version"),
+    )
 
     market = ROOT / ".claude-plugin/marketplace.json"
     data = load_json(market)
@@ -94,18 +107,19 @@ def check_manifest_versions() -> None:
         if not entries:
             error(market, "no 'arc42-toolkit' entry in plugins[]")
         else:
-            versions[market] = entries[0].get("version")
+            found.append((market, ".claude-plugin/marketplace.json", entries[0].get("version")))
 
-    for path, version in list(versions.items()):
+    valid = []
+    for path, label, version in found:
         if not isinstance(version, str) or not SEMVER.match(version):
-            error(path, f"plugin version {version!r} is missing or not MAJOR.MINOR.PATCH")
-            del versions[path]
+            error(path, f"{label}: version {version!r} is missing or not MAJOR.MINOR.PATCH")
+        else:
+            valid.append((path, label, version))
 
-    distinct = set(versions.values())
-    if len(distinct) > 1:
-        detail = ", ".join(f"{p.relative_to(ROOT)}={v}" for p, v in versions.items())
-        for path in versions:
-            error(path, f"plugin versions differ across manifests ({detail})")
+    if len({v for _, _, v in valid}) > 1:
+        detail = ", ".join(f"{label}={v}" for _, label, v in valid)
+        for path in dict.fromkeys(p for p, _, _ in valid):
+            error(path, f"versions differ across manifests ({detail})")
 
 
 def main() -> int:
