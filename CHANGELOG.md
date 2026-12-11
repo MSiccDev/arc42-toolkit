@@ -10,6 +10,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 
 ---
 
+## [1.2.1] — 2026-12-11
+
+The first npm release through the Release workflow and trusted publishing; 1.2.0 was published by hand. The package's content is the same as 1.2.0's.
+
+### Changed
+
+| Artifact | Change |
+|---|---|
+| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `installer/package.json` | Version `1.2.1` |
+| `.github/workflows/validate-skills.yml` | Aligned with the other workflows and with `@msiccdev/ai-context-kit`: draft pull requests run nothing, marking a pull request ready starts it, a newer push cancels the older run, and it no longer runs on pushes to `main`. Only the release workflow runs on push. A drift test pins both rules for every workflow |
+
+---
+
 ## [1.2.0] — 2026-12-11
 
 First release of the npm package `@msiccdev/arc42-toolkit`.
