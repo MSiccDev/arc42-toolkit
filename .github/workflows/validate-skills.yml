@@ -9,6 +9,7 @@ on:
       - '.codex-plugin/**'
       - 'installer/package.json'
       - 'installer/package-lock.json'
+      - 'CHANGELOG.md'
       - '.github/scripts/validate-skills.py'
       - '.github/workflows/validate-skills.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - '.codex-plugin/**'
       - 'installer/package.json'
       - 'installer/package-lock.json'
+      - 'CHANGELOG.md'
       - '.github/scripts/validate-skills.py'
       - '.github/workflows/validate-skills.yml'
   workflow_dispatch:
@@ -27,6 +29,8 @@ permissions:
 
 jobs:
   validate:
+    # Skip this repository's back-merges from main into develop: main was tested before it merged.
+    if: github.event_name != 'pull_request' || !(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'main' && github.base_ref == 'develop')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

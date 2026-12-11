@@ -116,10 +116,14 @@ scripts/
 │   languages/                    # Language definitions (en, de, fr, it, es, pt)
 templates/
 │   arc42-lint.yml                # GitHub Actions workflow template (copy to your project)
-installer/                        # npm package @msiccdev/arc42-toolkit (per-repository installer)
+installer/                        # npm package @msiccdev/arc42-toolkit (per-repository installer; RELEASING.md)
 install.md                        # Instructions for an agent that runs the installer
 openspec/                         # OpenSpec changes and specs for the installer (see CONTRIBUTING.md)
 ```
+
+## Branches
+
+Git flow (details in `CONTRIBUTING.md`): start work from `develop` and open pull requests into `develop`. `main` is the release branch that plugin marketplaces install from; it changes only through `release/<version>` pull requests (from `develop`) and `hotfix/<version>` pull requests (from `main`), each followed by a pull request from `main` into `develop`.
 
 ## Official arc42 Resources
 
