@@ -10,22 +10,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 
 ---
 
-## [Unreleased]
+## [1.2.0] — 2026-12-11
+
+First release of the npm package `@msiccdev/arc42-toolkit`.
 
 ### Added
 
 | Artifact | Description |
 |---|---|
-| `installer/` | npm package `@msiccdev/arc42-toolkit` (not published yet): `init`, `update`, `doctor` and `tools` install the `arc42-*` skills per repository for Claude Code, Codex, GitHub Copilot and other agents, add a toolkit block to `AGENTS.md` (and `CLAUDE.md`), and never overwrite local edits. Adapted from the `@msiccdev/ai-context-kit` installer (OpenSpec change `add-npm-installer`) |
+| `installer/` | npm package `@msiccdev/arc42-toolkit`: `init`, `update`, `doctor` and `tools` install the `arc42-*` skills per repository for Claude Code, Codex, GitHub Copilot and other agents, add a toolkit block to `AGENTS.md` (and `CLAUDE.md`), and never overwrite local edits. Adapted from the `@msiccdev/ai-context-kit` installer (OpenSpec change `add-npm-installer`) |
 | `installer/` `init --lint [--lang <code>]` | Installs `scripts/arc42-lint.py`, its language files and `.github/workflows/arc42-lint.yml`, set up for the repository's docs folder and language, and keeps them current like the skills. The `AGENTS.md` block shows the lint command. Includes a Python smoke test of the installed linter on Linux, Windows and macOS (OpenSpec change `add-installer-lint-option`) |
 | `install.md` | Instructions an agent follows to run the installer |
 | `.github/workflows/installer.yml`, `installer-drift.yml` | Installer tests on Linux, Windows and macOS; drift tests when skills or docs change |
+| `.github/workflows/release.yml`, `installer/RELEASING.md` | Publishes the package with npm trusted publishing (no token) and staged releases that a maintainer approves with their second factor; every push to `main` stages a version that is not on npm yet (OpenSpec change `add-installer-release`) |
 
 ### Changed
 
 | Artifact | Change |
 |---|---|
-| `.github/scripts/validate-skills.py` | Also checks that `installer/package.json` and `installer/package-lock.json` carry the plugin version |
+| `.github/scripts/validate-skills.py` | Also checks that `installer/package.json` and `installer/package-lock.json` carry the plugin version, and that `CHANGELOG.md` has a heading for that version |
+| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `installer/package.json` | Version `1.2.0` |
 | `templates/arc42-lint.yml` | The run step reads `docs_path`, `lang` and `strict` from environment variables instead of having them pasted into the shell script, so characters such as `$` or `` ` `` in a value are not interpreted by the shell |
 | `.github/workflows/installer.yml`, `installer-drift.yml` | Also run when `scripts/**` or `templates/**` change |
 

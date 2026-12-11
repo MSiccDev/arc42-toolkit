@@ -111,7 +111,7 @@ Make arc42 Toolkit global!
 - Check that examples are clear and accurate
 
 ### 4. Changes to the npm installer
-The npm installer (`installer/`) is planned and built with [OpenSpec](https://github.com/Fission-AI/OpenSpec), following its default spec-driven workflow: each change in `openspec/changes/` has a proposal, specs, a design and tasks, and archiving a change updates `openspec/specs/`. Skill content in `skills/` doesn't need OpenSpec.
+The npm installer (`installer/`) is planned and built with [OpenSpec](https://github.com/Fission-AI/OpenSpec), following its default spec-driven workflow: each change in `openspec/changes/` has a proposal, specs, a design and tasks, and archiving a change updates `openspec/specs/`. A change that touches only repository tooling, such as a CI or release workflow, may set `skip_specs: true` in its `.openspec.yaml` and then has no specs; `add-installer-release` does. Skill content in `skills/` doesn't need OpenSpec.
 
 To work on the installer, install the OpenSpec CLI once, then generate its skills for your tools:
 
@@ -123,6 +123,8 @@ openspec init --tools claude,codex --scope project
 The installer needs Node.js 22.12 or later. From `installer/`, `npm ci` installs the dev dependencies and `npm test` builds the package and runs all tests, including drift tests that compare the installer with `AGENTS.md`, `README.md`, `install.md`, `skills/`, `scripts/` and `templates/`. Changing one of those files can therefore fail the installer tests; update the installer in the same pull request.
 
 The installer also ships the consistency linter: `init --lint` copies `scripts/arc42-lint.py` and `scripts/languages/*.json` unchanged, and makes `.github/workflows/arc42-lint.yml` from `templates/arc42-lint.yml` by replacing the docs folder and language defaults. Keep the strings it replaces (listed in `installer/src/lint.ts`) when you edit the template, and list a new language file in `install.md` and `installer/README.md`; the drift tests check both. One test runs the installed linter with Python, so the installer tests need Python 3.8 or later on your machine (without it, that test is skipped locally).
+
+The package is released to npm by `.github/workflows/release.yml`: merging a pull request that raises the version into `main` stages that version, and a maintainer approves it on npmjs.com. `installer/RELEASING.md` has the steps. The plugins and the package share one version; `.github/scripts/validate-skills.py` checks that every manifest carries it and that `CHANGELOG.md` has a heading for it.
 
 The generated `openspec-*` skill folders are git-ignored on purpose. Committing them would make installers that scan this repository, such as skills.sh, offer them to toolkit users.
 

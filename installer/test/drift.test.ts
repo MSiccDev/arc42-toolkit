@@ -99,6 +99,69 @@ describe("bundled consistency linter", () => {
   });
 });
 
+describe("npm publishing (add-installer-release)", () => {
+  const pkg = JSON.parse(src("installer/package.json"));
+  const workflow = src(".github/workflows/release.yml");
+  const job = (name: string) => one(workflow, new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z]+:\\n|$)`), `release.yml job ${name}`);
+  const atLeast = (v: string, min: string) => {
+    const [a, b] = [v, min].map((x) => x.split(".").map(Number));
+    for (let i = 0; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+    return true;
+  };
+  const workflows = readdirSync(join(REPO, ".github", "workflows")).filter((n) => n.endsWith(".yml"));
+
+  it("runs Node and npm versions that trusted publishing and npm stage support", () => {
+    const nodes = [...workflow.matchAll(/node-version: "([\d.]+)"/g)].map((m) => m[1]);
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const v of nodes) expect(atLeast(v, "22.14")).toBe(true);
+    expect(atLeast(one(workflow, /NPM_VERSION: "([\d.]+)"/, "release.yml"), "11.15.0")).toBe(true);
+  });
+
+  it("grants id-token: write only to the publish job, in environment npm, on main", () => {
+    const publish = job("publish");
+    expect(workflow.split("id-token: write").length - 1).toBe(1);
+    expect(publish).toContain("id-token: write");
+    expect(publish).toContain("environment: npm");
+    expect(publish).toContain("github.ref == 'refs/heads/main'");
+    expect(publish).toContain("github.event_name != 'pull_request'");
+    expect(publish).toContain("needs.verify.outputs.published == 'false'");
+    expect(job("verify")).not.toContain("id-token");
+    for (const name of workflows.filter((n) => n !== "release.yml")) {
+      expect(src(`.github/workflows/${name}`), name).not.toContain("id-token");
+    }
+  });
+
+  it("stages from installer/, dry-runs on pull requests, and builds before packing", () => {
+    for (const name of ["verify", "publish"]) expect(job(name)).toContain("working-directory: installer");
+    expect(job("publish")).toMatch(/npm stage publish --access public --tag/);
+    expect(job("verify")).toMatch(/npm stage publish --dry-run/);
+    // The trusted publisher allows staging only; a plain publish would be refused.
+    expect(workflow).not.toMatch(/run: npm publish/);
+    expect(pkg.scripts.prepack).toBe("npm run build");
+  });
+
+  it("puts pre-release versions on the next dist-tag", () => {
+    expect(job("verify")).toContain("case \"$version\" in *-*) tag=next ;; *) tag=latest ;; esac");
+  });
+
+  it("runs on push only for main", () => {
+    expect(workflow).toMatch(/^  push:\n    branches: \[main\]\n/m);
+  });
+
+  it("skips draft pull requests", () => {
+    expect(workflow).toContain("types: [opened, synchronize, reopened, ready_for_review]");
+    expect(job("verify")).toContain("!github.event.pull_request.draft");
+  });
+
+  it("is described by installer/RELEASING.md with the same names and versions", () => {
+    const releasing = src("installer/RELEASING.md");
+    for (const fact of ["release.yml", "Environment name: `npm`", "Repository: `arc42-toolkit`", "Organization or user: `MSiccDev`", pkg.name]) {
+      expect(releasing).toContain(fact);
+    }
+    expect(releasing).toContain("`next` dist-tag");
+  });
+});
+
 describe("Node minimum", () => {
   const major = (v: string) => v.split(".").slice(0, 2).join(".");
   it("matches package.json engines", () => {

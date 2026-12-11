@@ -1,6 +1,6 @@
 {
   "name": "@msiccdev/arc42-toolkit",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Per-repository installer for the arc42 Toolkit's architecture documentation skills across Claude Code, Codex, GitHub Copilot and other agents",
   "license": "MIT",
   "type": "module",
