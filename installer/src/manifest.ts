@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { lintLanguages, lintSafeDocs, LINT_DOCS_CHARACTERS, type LintSettings } from "./lint.js";
 import { checkRelative, guard } from "./paths.js";
 
 export const MANIFEST_PATH = ".arc42-toolkit/manifest.json";
@@ -23,6 +24,8 @@ export interface Manifest {
   blocks: ManifestFile[];
   /** The arc42 documentation folder, relative to the repository root (--docs). */
   docs: string;
+  /** The consistency linter (--lint), when installed; absent means no linter. */
+  lint?: LintSettings;
 }
 
 export function sha256(text: string): string {
@@ -72,6 +75,14 @@ function validate(data: unknown): Manifest {
     });
   }
   if (typeof m.docs !== "string") fail("docs must be a folder path");
+  if (m.lint !== undefined) {
+    const lint = m.lint as Record<string, unknown>;
+    if (typeof lint !== "object" || lint === null || Array.isArray(lint)) fail("lint must be an object");
+    if (typeof lint.lang !== "string" || !lintLanguages().includes(lint.lang)) {
+      fail(`lint.lang must be one of the bundled languages (${lintLanguages().join(", ")})`);
+    }
+    if (!lintSafeDocs(m.docs as string)) fail(`docs may contain only ${LINT_DOCS_CHARACTERS} while the linter is installed`);
+  }
   return m as unknown as Manifest;
 }
 

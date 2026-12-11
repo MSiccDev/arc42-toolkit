@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { explicitOnly, IMPLICIT_SKILLS, loadSkills, NOTICE_FILES, packageVersion, stampProvenance } from "../src/bundle.js";
+import { lintLanguages, lintTemplate, renderWorkflow, workflowReplacements, LINT_SCRIPT, LINT_LANGUAGES } from "../src/lint.js";
 import { MANIFEST_PATH } from "../src/manifest.js";
 import { TOOLS } from "../src/registry.js";
 import { CONSISTENCY_RULES, Q42_TAGS } from "../src/sync.js";
@@ -69,6 +70,35 @@ describe("bundled skills", () => {
   });
 });
 
+describe("bundled consistency linter", () => {
+  const repoLanguages = readdirSync(join(REPO, "scripts", "languages"))
+    .filter((n) => n.endsWith(".json"))
+    .map((n) => n.slice(0, -5))
+    .sort();
+
+  it("ships the repository's language files, and no others", () => {
+    expect(lintLanguages()).toEqual(repoLanguages);
+  });
+
+  it.each([LINT_SCRIPT, ...repoLanguages.map((c) => `${LINT_LANGUAGES}/${c}.json`), "templates/arc42-lint.yml"])("ships %s unchanged", (path) => {
+    expect(src(`installer/lint/${path}`)).toBe(src(path));
+  });
+
+  it("can render templates/arc42-lint.yml: every replaced string occurs as often as expected", () => {
+    const template = src("templates/arc42-lint.yml");
+    for (const [from, , count] of workflowReplacements("docs", "en")) {
+      expect(template.split(from).length - 1, from).toBe(count);
+    }
+    expect(() => renderWorkflow(template, "docs", "en")).not.toThrow();
+    expect(lintTemplate()).toBe(template);
+  });
+
+  it.each(["install.md", "installer/README.md"])("%s lists the bundled languages for --lang", (path) => {
+    const list = one(src(path), /Languages for `--lang`: ((?:`[a-z-]+`(?:, )?)+)\./, path);
+    expect(list.split(", ").map((c) => c.replace(/`/g, "")).sort()).toEqual(repoLanguages);
+  });
+});
+
 describe("Node minimum", () => {
   const major = (v: string) => v.split(".").slice(0, 2).join(".");
   it("matches package.json engines", () => {
@@ -121,7 +151,7 @@ describe("package metadata", () => {
     expect(pkg.version).toBe(JSON.parse(src(".claude-plugin/plugin.json")).version);
   });
 
-  it("packs only the built CLI, the bundled skills, the license and the README", () => {
+  it("packs only the built CLI, the bundled skills and linter, the license and the README", () => {
     const out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
       cwd: join(REPO, "installer"),
       encoding: "utf8",
@@ -129,11 +159,14 @@ describe("package metadata", () => {
     });
     const files: string[] = JSON.parse(out)[0].files.map((f: { path: string }) => f.path);
     for (const f of files) {
-      expect(f === "package.json" || f === "README.md" || f === "LICENSE" || f.startsWith("dist/") || /^skills\/arc42-[^/]+\//.test(f)).toBe(true);
+      expect(f === "package.json" || f === "README.md" || f === "LICENSE" || f.startsWith("dist/") || /^skills\/arc42-[^/]+\//.test(f) || /^lint\/(scripts|templates)\//.test(f)).toBe(true);
     }
     expect(files).toContain("dist/cli.js");
     expect(files).toContain("skills/arc42-section-01/SKILL.md");
     expect(files).toContain("README.md");
+    expect(files).toContain("lint/scripts/arc42-lint.py");
+    expect(files).toContain("lint/scripts/languages/en.json");
+    expect(files).toContain("lint/templates/arc42-lint.yml");
     expect(files.filter((f) => f.startsWith("dist/") && f.endsWith(".test.js"))).toEqual([]);
   });
 });

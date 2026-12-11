@@ -9,12 +9,14 @@ import { update } from "./commands/update.js";
 import { doctor } from "./commands/doctor.js";
 
 export const HELP = `Usage:
-  arc42-toolkit init [path] [--tools <ids|all>] [--docs <folder>]
+  arc42-toolkit init [path] [--tools <ids|all>] [--docs <folder>] [--lint [--lang <code>]]
   arc42-toolkit update [path] [--force]
   arc42-toolkit doctor [path] [--json]
   arc42-toolkit tools
 
-Tool ids: claude, codex, github-copilot, agents. --docs defaults to docs.`;
+Tool ids: claude, codex, github-copilot, agents. --docs defaults to docs.
+--lint installs the consistency linter and its GitHub Actions workflow;
+--lang sets its documentation language (default en; an unknown code lists the others).`;
 
 type Command = (io: Io, args: { positionals: string[]; values: Record<string, unknown> }) => number;
 
@@ -38,6 +40,8 @@ export async function run(argv: string[], io: Partial<Io> & { cwd: string }): Pr
       options: {
         tools: { type: "string" },
         docs: { type: "string" },
+        lint: { type: "boolean" },
+        lang: { type: "string" },
         force: { type: "boolean" },
         json: { type: "boolean" },
         help: { type: "boolean", short: "h" },

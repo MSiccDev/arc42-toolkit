@@ -120,7 +120,9 @@ npm install -g @fission-ai/openspec@latest
 openspec init --tools claude,codex --scope project
 ```
 
-The installer needs Node.js 22.12 or later. From `installer/`, `npm ci` installs the dev dependencies and `npm test` builds the package and runs all tests, including drift tests that compare the installer with `AGENTS.md`, `README.md`, `install.md` and `skills/`. Changing one of those files can therefore fail the installer tests; update the installer in the same pull request.
+The installer needs Node.js 22.12 or later. From `installer/`, `npm ci` installs the dev dependencies and `npm test` builds the package and runs all tests, including drift tests that compare the installer with `AGENTS.md`, `README.md`, `install.md`, `skills/`, `scripts/` and `templates/`. Changing one of those files can therefore fail the installer tests; update the installer in the same pull request.
+
+The installer also ships the consistency linter: `init --lint` copies `scripts/arc42-lint.py` and `scripts/languages/*.json` unchanged, and makes `.github/workflows/arc42-lint.yml` from `templates/arc42-lint.yml` by replacing the docs folder and language defaults. Keep the strings it replaces (listed in `installer/src/lint.ts`) when you edit the template, and list a new language file in `install.md` and `installer/README.md`; the drift tests check both. One test runs the installed linter with Python, so the installer tests need Python 3.8 or later on your machine (without it, that test is skipped locally).
 
 The generated `openspec-*` skill folders are git-ignored on purpose. Committing them would make installers that scan this repository, such as skills.sh, offer them to toolkit users.
 

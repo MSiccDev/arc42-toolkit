@@ -10,6 +10,7 @@
   "files": [
     "dist",
     "skills",
+    "lint",
     "LICENSE"
   ],
   "engines": {
