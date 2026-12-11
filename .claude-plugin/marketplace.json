@@ -12,7 +12,7 @@
         "repo": "MSiccDev/arc42-toolkit"
       },
       "description": "Provider-agnostic AI skills for creating professional arc42 software architecture documentation. Covers all 12 arc42 sections plus cross-section quality review.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "license": "MIT",
       "homepage": "https://github.com/MSiccDev/arc42-toolkit",
       "repository": "https://github.com/MSiccDev/arc42-toolkit",
