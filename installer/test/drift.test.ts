@@ -149,9 +149,18 @@ describe("npm publishing (add-installer-release)", () => {
     expect(workflow).toMatch(/^  push:\n    branches: \[main\]\n    paths:\n      - "installer\/package\.json"\n(?!      - )/m);
   });
 
-  it("skips draft pull requests", () => {
-    expect(workflow).toContain("types: [opened, synchronize, reopened, ready_for_review]");
-    expect(job("verify")).toContain("!github.event.pull_request.draft");
+  it("skips draft pull requests in every workflow, and runs when one is marked ready", () => {
+    for (const name of workflows) {
+      const text = src(`.github/workflows/${name}`);
+      expect(text, name).toContain("types: [opened, synchronize, reopened, ready_for_review]");
+      expect(text, name).toContain("!github.event.pull_request.draft");
+    }
+  });
+
+  it("runs only release.yml on push", () => {
+    for (const name of workflows.filter((n) => n !== "release.yml")) {
+      expect(src(`.github/workflows/${name}`), name).not.toMatch(/^  push:/m);
+    }
   });
 
   it("skips this repository's back-merges from main into develop in every workflow", () => {
