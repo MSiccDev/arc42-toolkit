@@ -2,8 +2,11 @@ name: Release
 
 # Stages @msiccdev/arc42-toolkit on npm with trusted publishing (no token); a
 # maintainer approves the staged version with their second factor.
-# Every push to main is a release; a version already on npm stages nothing.
-# Pull requests run only the dry run. See installer/RELEASING.md.
+# A push to main that changes installer/package.json (where the version lives) is a
+# release; a version already on npm stages nothing. Other pushes do not run this, so a
+# merge while a staged version waits for approval cannot try to stage it again: npm's
+# public lookup does not see staged versions. Pull requests run only the dry run.
+# See installer/RELEASING.md.
 on:
   pull_request:
     # Draft pull requests run nothing; CI starts when the pull request is ready.
@@ -15,6 +18,8 @@ on:
       - ".github/workflows/release.yml"
   push:
     branches: [main]
+    paths:
+      - "installer/package.json"
   workflow_dispatch:
 
 concurrency:

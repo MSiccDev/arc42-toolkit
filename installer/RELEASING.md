@@ -1,6 +1,6 @@
 # Releasing @msiccdev/arc42-toolkit
 
-The package is published by `.github/workflows/release.yml` with npm trusted publishing: no npm token is stored anywhere. Every push to `main` runs it, and it stages `installer/package.json`'s version with `npm stage publish` when that version is not on npm yet. A pre-release version (for example `1.3.0-beta.1`) goes to the `next` dist-tag, any other version to `latest`. Provenance is added automatically.
+The package is published by `.github/workflows/release.yml` with npm trusted publishing: no npm token is stored anywhere. A push to `main` that changes `installer/package.json` runs it, and it stages `installer/package.json`'s version with `npm stage publish` when that version is not on npm yet. A pre-release version (for example `1.3.0-beta.1`) goes to the `next` dist-tag, any other version to `latest`. Provenance is added automatically.
 
 The package uses staged publishing: a release lands in npm's staging area, and a maintainer approves it with their second factor before it becomes public.
 
@@ -47,6 +47,8 @@ Do these on the pull request that adds `release.yml` and raises the version to 1
    The entry shows "Pending validation" until the first publish through it succeeds. A validated entry stays valid; this step is then only a check.
 3. **Merge into `main`.** The `publish` job stages the new version.
 4. **Approve it**, as below. `npm view @msiccdev/arc42-toolkit version` then prints the new version, and the trusted-publisher entry shows as validated.
+
+Approve a staged version before merging the next pull request that changes `installer/package.json`. Until it is approved, npm's public lookup does not see it, so a Release run in that window tries to stage the same version again and fails. Nothing is published or overwritten; re-run the job after approving and it stages nothing. Pushes that do not change `installer/package.json` do not run the Release workflow.
 
 If the `publish` job fails because the entry expired or does not match, fix the entry (step 2) and re-run the failed job.
 

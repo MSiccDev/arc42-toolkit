@@ -37,7 +37,7 @@ This repository releases from `main` only, has no release branches and no tags. 
 
 ### Stage only new versions
 
-`npm view <name>@<version>` decides. A push to `main` that does not raise the version stages nothing. A version with a `-` (pre-release) goes to the `next` dist-tag, any other to `latest`. `verify` dry-runs `npm stage publish` for a new version; for a version already on npm, where npm refuses even a dry run, it runs `npm pack --dry-run`.
+`npm view <name>@<version>` decides. A push to `main` that does not raise the version stages nothing. The `push` trigger is limited to changes of `installer/package.json`: a staged version is invisible to `npm view` until it is approved, so any other push during the approval window would try to stage it again and fail. The workflow cannot ask npm for staged versions instead, because `npm stage list` needs an npm login and only `npm publish` and `npm dist-tag` exchange the GitHub OIDC token (npm 11.21.3). Found in Codex's review of the implementation. A version with a `-` (pre-release) goes to the `next` dist-tag, any other to `latest`. `verify` dry-runs `npm stage publish` for a new version; for a version already on npm, where npm refuses even a dry run, it runs `npm pack --dry-run`.
 
 ### The release pull request is the first publish
 

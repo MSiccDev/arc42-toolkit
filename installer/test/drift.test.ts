@@ -144,8 +144,9 @@ describe("npm publishing (add-installer-release)", () => {
     expect(job("verify")).toContain("case \"$version\" in *-*) tag=next ;; *) tag=latest ;; esac");
   });
 
-  it("runs on push only for main", () => {
-    expect(workflow).toMatch(/^  push:\n    branches: \[main\]\n/m);
+  it("runs on push only for main, and only when the version file changes", () => {
+    // A staged version is invisible to npm view until approved; other pushes must not try to stage it again.
+    expect(workflow).toMatch(/^  push:\n    branches: \[main\]\n    paths:\n      - "installer\/package\.json"\n(?!      - )/m);
   });
 
   it("skips draft pull requests", () => {
