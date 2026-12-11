@@ -1,18 +1,9 @@
 name: Validate skills
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'skills/**'
-      - '.claude-plugin/**'
-      - '.codex-plugin/**'
-      - 'installer/package.json'
-      - 'installer/package-lock.json'
-      - 'CHANGELOG.md'
-      - '.github/scripts/validate-skills.py'
-      - '.github/workflows/validate-skills.yml'
   pull_request:
+    # Draft pull requests run nothing; CI starts when the pull request is ready.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'skills/**'
       - '.claude-plugin/**'
@@ -24,13 +15,17 @@ on:
       - '.github/workflows/validate-skills.yml'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   validate:
-    # Skip this repository's back-merges from main into develop: main was tested before it merged.
-    if: github.event_name != 'pull_request' || !(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'main' && github.base_ref == 'develop')
+    # Skip drafts, and this repository's back-merges from main into develop: main was tested before it merged.
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && !(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'main' && github.base_ref == 'develop'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
