@@ -19,3 +19,7 @@
 
 - [x] 4.1 In `CONTRIBUTING.md`, point to `installer/RELEASING.md` and note that a tooling-only change may set `skip_specs: true`; add `RELEASING.md` and `release.yml` to the repository structure in `README.md` and `AGENTS.md`
 - [x] 4.2 Add `release.yml`, `RELEASING.md` and the CHANGELOG check to the `[1.2.0]` entry in `CHANGELOG.md`
+
+## 5. Branches
+
+- [x] 5.1 Adopt ai-context-kit's git flow with `develop`: document it in `CONTRIBUTING.md` (Branches) and `AGENTS.md`, rewrite the release steps in `RELEASING.md` for `release/<version>` and `hotfix/<version>`, and skip this repository's pull requests from `main` into `develop` in every workflow. Add drift tests for both and verify by breaking each once

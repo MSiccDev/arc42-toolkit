@@ -154,12 +154,22 @@ describe("npm publishing (add-installer-release)", () => {
     expect(job("verify")).toContain("!github.event.pull_request.draft");
   });
 
+  it("skips this repository's back-merges from main into develop in every workflow", () => {
+    // Git flow (CONTRIBUTING.md, Branches): main was tested before it merged.
+    const backMerge = "!(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'main' && github.base_ref == 'develop')";
+    expect(workflows.length).toBeGreaterThan(0);
+    for (const name of workflows) expect(src(`.github/workflows/${name}`), name).toContain(backMerge);
+  });
+
   it("is described by installer/RELEASING.md with the same names and versions", () => {
     const releasing = src("installer/RELEASING.md");
     for (const fact of ["release.yml", "Environment name: `npm`", "Repository: `arc42-toolkit`", "Organization or user: `MSiccDev`", pkg.name]) {
       expect(releasing).toContain(fact);
     }
     expect(releasing).toContain("`next` dist-tag");
+    for (const branch of ["`release/<version>` from `develop`", "`hotfix/<version>` from `main`", "from `main` into `develop`"]) {
+      expect(releasing).toContain(branch);
+    }
   });
 });
 

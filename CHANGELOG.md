@@ -22,7 +22,8 @@ First release of the npm package `@msiccdev/arc42-toolkit`.
 | `installer/` `init --lint [--lang <code>]` | Installs `scripts/arc42-lint.py`, its language files and `.github/workflows/arc42-lint.yml`, set up for the repository's docs folder and language, and keeps them current like the skills. The `AGENTS.md` block shows the lint command. Includes a Python smoke test of the installed linter on Linux, Windows and macOS (OpenSpec change `add-installer-lint-option`) |
 | `install.md` | Instructions an agent follows to run the installer |
 | `.github/workflows/installer.yml`, `installer-drift.yml` | Installer tests on Linux, Windows and macOS; drift tests when skills or docs change |
-| `.github/workflows/release.yml`, `installer/RELEASING.md` | Publishes the package with npm trusted publishing (no token) and staged releases that a maintainer approves with their second factor; every push to `main` stages a version that is not on npm yet (OpenSpec change `add-installer-release`) |
+| `.github/workflows/release.yml`, `installer/RELEASING.md` | Publishes the package with npm trusted publishing (no token) and staged releases that a maintainer approves with their second factor; a release or hotfix that raises the version in `main` stages it (OpenSpec change `add-installer-release`) |
+| Branches (`CONTRIBUTING.md`) | Git flow, as in `@msiccdev/ai-context-kit`: work goes into `develop`; `release/<version>` (from `develop`) and `hotfix/<version>` (from `main`) are the only pull requests into `main`, and each merge is brought back into `develop`. `main` stays the branch that plugin marketplaces install from. The workflows skip this repository's pull requests from `main` into `develop` |
 
 ### Changed
 
