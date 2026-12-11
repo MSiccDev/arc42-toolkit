@@ -12,25 +12,38 @@ Commands that need npm 11.15.0 or later (`npm trust`, `npm stage`) run with Node
 
 ## One-time setup (for 1.2.0, the first release on npm)
 
-`release.yml` and version 1.2.0 reach `main` through the `release/1.2.0` pull request from `develop`. Do these on that pull request, **before merging it**. Once `release.yml` is on `main`, a push to `main` that changes the version tries to stage it, and fails while no trusted publisher exists.
+`release.yml` and version 1.2.0 reach `main` through the `release/1.2.0` pull request from `develop`. Do steps 1 to 4 on that pull request, **before merging it**. Once `release.yml` is on `main`, a push to `main` that changes the version tries to stage it, and fails while no trusted publisher exists.
 
 1. **GitHub environment.** In the repository settings, under Environments, create `npm`. Under Deployment branches and tags, allow only `main`.
-2. **First publish, by hand.** npm only lets you add a trusted publisher to a package that already exists. Check out `release/1.2.0` and publish from your own machine with Node.js 22.12 or later, logged in as an owner of the `@msiccdev` organisation. From `installer/`:
+2. **Placeholder, by hand.** npm only lets you add a trusted publisher to a package that already exists, and 1.2.0 itself should go through the workflow, so the trusted publisher is validated by a real release. So publish a placeholder first: a `package.json` with no code, version `0.0.0-bootstrap.0`, on the dist-tag `bootstrap`. Use Node.js 22.12 or later and an account that owns the `@msiccdev` organisation. In an empty folder outside the repository:
    ```bash
-   npm ci
+   cat > package.json <<'JSON'
+   {
+     "name": "@msiccdev/arc42-toolkit",
+     "version": "0.0.0-bootstrap.0",
+     "description": "Placeholder that sets up trusted publishing. Install @msiccdev/arc42-toolkit@latest.",
+     "license": "MIT",
+     "repository": { "type": "git", "url": "git+https://github.com/MSiccDev/arc42-toolkit.git" }
+   }
+   JSON
    ```
    ```bash
    npm login
    ```
    ```bash
-   npm publish --access public
+   npm publish --access public --tag bootstrap
    ```
-   `prepack` builds the package first: it bundles the skills, the linter and the license, and compiles the CLI. With a passkey or security key, `npm login` and the publish confirm your second factor in the browser (npm prints an "Authenticate your account at" link). With an authenticator app, add `--otp <code>` if npm reports "OTP required".
-
-   npm may stage the first version instead of publishing it: npmjs.com then shows only a placeholder, `0.0.0-stage`. Approve it as in [Approve a staged version](#approve-a-staged-version). The `0.0.0-stage` placeholder stays listed; `latest` points to the approved version.
+   With a passkey or security key, `npm login` and the publish confirm your second factor in the browser (npm prints an "Authenticate your account at" link). With an authenticator app, add `--otp <code>` if npm reports "OTP required". If npm stages the placeholder instead of publishing it, approve it as in [Approve a staged version](#approve-a-staged-version). `npm view @msiccdev/arc42-toolkit versions` then lists `0.0.0-bootstrap.0`. As the package's only version, npm may also point `latest` at it until 1.2.0 is approved; the placeholder has no command, so `npx` fails on it without running anything.
 3. **Trusted publisher**, as in step 2 of [Every release](#every-release).
 4. **Lock it down.** In the package's Settings, under Publishing access, choose "Require two-factor authentication and disallow tokens".
-5. **Merge the pull request** into `main`. The Release workflow finds 1.2.0 on npm and stages nothing. Then open a pull request from `main` into `develop` and merge it.
+5. **Merge the pull request** into `main`. The Release workflow's `publish` job stages 1.2.0 through the trusted publisher. Approve it as in [Approve a staged version](#approve-a-staged-version); the trusted-publisher entry then shows as validated, and `latest` points to 1.2.0. Then open a pull request from `main` into `develop` and merge it.
+6. **Retire the placeholder.** Remove its dist-tag and deprecate it, so nobody installs it by accident:
+   ```bash
+   npm dist-tag rm @msiccdev/arc42-toolkit bootstrap
+   ```
+   ```bash
+   npm deprecate @msiccdev/arc42-toolkit@0.0.0-bootstrap.0 "Placeholder for trusted publishing; install @msiccdev/arc42-toolkit@latest"
+   ```
 
 ## Every release
 
