@@ -44,8 +44,6 @@ arc42 is the proven, open-source template for software architecture documentatio
 
 **Per-repository install (npm)**
 
-> The `@msiccdev/arc42-toolkit` package isn't published on npm yet; it ships with the next release.
-
 Install the skills into a repository, for everyone who works on it and for several AI tools at once:
 
 ```bash
@@ -182,7 +180,7 @@ arc42-toolkit/
 ├── templates/
 │   └── arc42-lint.yml                 # GitHub Actions workflow template (copy to your project)
 │
-├── installer/                         # npm package @msiccdev/arc42-toolkit (per-repository install)
+├── installer/                         # npm package @msiccdev/arc42-toolkit (per-repository install; RELEASING.md)
 ├── install.md                         # Instructions for an agent that runs the installer
 └── openspec/                          # OpenSpec changes and specs for the installer
 ```

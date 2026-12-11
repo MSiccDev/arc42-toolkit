@@ -11,6 +11,7 @@ We're excited to have you help make architecture documentation easier and more a
 - [Welcome](#welcome)
 - [How Can You Contribute?](#how-can-you-contribute)
 - [Before You Start](#before-you-start)
+- [Branches](#branches)
 - [Contribution Process](#contribution-process)
 - [Quality Standards](#quality-standards)
 - [Communication Channels](#communication-channels)
@@ -111,7 +112,7 @@ Make arc42 Toolkit global!
 - Check that examples are clear and accurate
 
 ### 4. Changes to the npm installer
-The npm installer (`installer/`) is planned and built with [OpenSpec](https://github.com/Fission-AI/OpenSpec), following its default spec-driven workflow: each change in `openspec/changes/` has a proposal, specs, a design and tasks, and archiving a change updates `openspec/specs/`. Skill content in `skills/` doesn't need OpenSpec.
+The npm installer (`installer/`) is planned and built with [OpenSpec](https://github.com/Fission-AI/OpenSpec), following its default spec-driven workflow: each change in `openspec/changes/` has a proposal, specs, a design and tasks, and archiving a change updates `openspec/specs/`. A change that touches only repository tooling, such as a CI or release workflow, may set `skip_specs: true` in its `.openspec.yaml` and then has no specs; `add-installer-release` does. Skill content in `skills/` doesn't need OpenSpec.
 
 To work on the installer, install the OpenSpec CLI once, then generate its skills for your tools:
 
@@ -124,7 +125,22 @@ The installer needs Node.js 22.12 or later. From `installer/`, `npm ci` installs
 
 The installer also ships the consistency linter: `init --lint` copies `scripts/arc42-lint.py` and `scripts/languages/*.json` unchanged, and makes `.github/workflows/arc42-lint.yml` from `templates/arc42-lint.yml` by replacing the docs folder and language defaults. Keep the strings it replaces (listed in `installer/src/lint.ts`) when you edit the template, and list a new language file in `install.md` and `installer/README.md`; the drift tests check both. One test runs the installed linter with Python, so the installer tests need Python 3.8 or later on your machine (without it, that test is skipped locally).
 
+The package is released to npm by `.github/workflows/release.yml`: merging a release or hotfix that raises the version into `main` stages that version (see [Branches](#branches)), and a maintainer approves it on npmjs.com. `installer/RELEASING.md` has the steps. The plugins and the package share one version; `.github/scripts/validate-skills.py` checks that every manifest carries it and that `CHANGELOG.md` has a heading for it.
+
 The generated `openspec-*` skill folders are git-ignored on purpose. Committing them would make installers that scan this repository, such as skills.sh, offer them to toolkit users.
+
+---
+
+## Branches
+
+The repository uses git flow, like `@msiccdev/ai-context-kit`:
+
+- **`main`** is the release branch. Plugin marketplaces install from it, and the npm package is published from it. It changes only through release and hotfix pull requests, so releases are not tagged.
+- **Features and fixes:** start from `develop` and open pull requests into `develop`.
+- **Releases:** when the maintainer decides to release, start `release/<version>` from `develop`. Only release preparation goes there (version, changelog heading, last fixes). Open a pull request into `main`; merging it publishes the npm package (`installer/RELEASING.md`). After it merges, open a pull request from `main` into `develop`.
+- **Hotfixes:** start `hotfix/<version>` from `main` and open a pull request into `main`. After it merges, bring the fix into `develop` with a pull request from `main` into `develop`.
+
+Pull requests from `main` into `develop` happen only after one of those merges. The workflows skip them, because `main` was tested before it merged; a fork's `main` still runs everything.
 
 ---
 
@@ -133,14 +149,14 @@ The generated `openspec-*` skill folders are git-ignored on purpose. Committing 
 ### For Small Changes (typos, small fixes)
 
 1. **Fork** the repository
-2. **Create a branch** (`git checkout -b fix-typo-section-5`)
+2. **Create a branch from `develop`** (`git checkout -b fix-typo-section-5 origin/develop`)
 3. **Make your changes**
 4. **Sign your commit** with DCO (see below)
    ```bash
    git commit -s -m "Fix typo in Section 5 skill"
    ```
 5. **Push** to your fork
-6. **Open a Pull Request** with clear description
+6. **Open a Pull Request into `develop`** with clear description
 
 ### For Larger Changes (new content, restructuring)
 

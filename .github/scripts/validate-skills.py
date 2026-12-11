@@ -12,6 +12,8 @@ Checks:
      .claude-plugin/plugin.json, .claude-plugin/marketplace.json,
      .codex-plugin/plugin.json, installer/package.json and both version
      fields of installer/package-lock.json.
+  5. CHANGELOG.md has a `## [<version>]` heading for that version, so a
+     release never ships without its changelog entry.
 
 Requires PyYAML (pip install pyyaml). Exits 1 on any failure.
 """
@@ -80,7 +82,8 @@ def load_json(path: Path):
         return None
 
 
-def check_manifest_versions() -> None:
+def check_manifest_versions() -> str | None:
+    """Returns the agreed version, or None after reporting a problem."""
     # Each entry: (file, label shown in messages, version found).
     found: list[tuple[Path, str, object]] = []
 
@@ -120,6 +123,19 @@ def check_manifest_versions() -> None:
         detail = ", ".join(f"{label}={v}" for _, label, v in valid)
         for path in dict.fromkeys(p for p, _, _ in valid):
             error(path, f"versions differ across manifests ({detail})")
+        return None
+    return valid[0][2] if len(valid) == len(found) and valid else None
+
+
+def check_changelog(version: str) -> None:
+    changelog = ROOT / "CHANGELOG.md"
+    try:
+        text = changelog.read_text(encoding="utf-8")
+    except OSError as exc:
+        error(changelog, f"cannot read: {exc}")
+        return
+    if not re.search(rf"^## \[{re.escape(version)}\]", text, re.MULTILINE):
+        error(changelog, f"no '## [{version}]' heading for the manifest version; rename '## [Unreleased]' when releasing")
 
 
 def main() -> int:
@@ -129,12 +145,14 @@ def main() -> int:
         return 1
     for skill_md in skills:
         check_skill(skill_md)
-    check_manifest_versions()
+    version = check_manifest_versions()
+    if version is not None:
+        check_changelog(version)
 
     if errors:
         print(f"\n{len(errors)} problem(s) found.")
         return 1
-    print(f"OK: {len(skills)} skills have valid frontmatter; manifest versions agree.")
+    print(f"OK: {len(skills)} skills have valid frontmatter; manifest versions agree ({version}) and CHANGELOG.md has its heading.")
     return 0
 
 
