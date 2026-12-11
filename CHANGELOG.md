@@ -10,6 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+| Artifact | Change |
+|---|---|
+| `README.md` | Shows the npm installer throughout: an npm badge, a feature bullet, tool detection and `--tools all`, the `update` and `doctor` commands, `--tools agents` for Cursor and other tools, `/arc42-section-01` for GitHub Copilot as the installer sets it up, and 1.2 in Project Status and the roadmap |
+
+---
+
 ## [1.2.1] — 2026-12-11
 
 The first npm release through the Release workflow and trusted publishing; 1.2.0 was published by hand. The package's content is the same as 1.2.0's.

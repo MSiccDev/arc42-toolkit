@@ -2,6 +2,7 @@
 
 [![arc42](https://img.shields.io/badge/arc42-based-brightgreen)](https://arc42.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![npm](https://img.shields.io/npm/v/@msiccdev/arc42-toolkit)](https://www.npmjs.com/package/@msiccdev/arc42-toolkit)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 > Provider-agnostic arc42 documentation skills for AI coding assistants — Claude Code, GitHub Copilot, Cursor, Codex, and any LLM tool that reads markdown.
@@ -13,6 +14,7 @@ Create professional software architecture documentation through guided, interact
 ## Features
 
 - **14 interactive skills** — one per arc42 section, plus quality review and consistency linting
+- **One-command install per repository** — `npx @msiccdev/arc42-toolkit@latest init` sets up the skills for Claude Code, Codex, GitHub Copilot and any other agent, and `update` keeps them current without overwriting your edits
 - **Provider-agnostic** — works with Claude Code, GitHub Copilot, Cursor, Codex, and any LLM tool
 - **Ask-first approach** — every skill gathers your project details before generating anything
 - **Three depth levels** — LEAN, ESSENTIAL, or THOROUGH, chosen per section based on your needs
@@ -44,11 +46,13 @@ arc42 is the proven, open-source template for software architecture documentatio
 
 **Per-repository install (npm)**
 
-Install the skills into a repository, for everyone who works on it and for several AI tools at once:
+Install the skills into a repository, for everyone who works on it and for several AI tools at once. From the repository's root:
 
 ```bash
 npx @msiccdev/arc42-toolkit@latest init --tools claude,codex
 ```
+
+Without `--tools`, `init` installs for the tools it detects in the repository; `--tools all` installs for every tool below. Commit the result, so everyone who clones the repository has the skills.
 
 The installer copies the `arc42-*` skills into each tool's skills folder, adds a short toolkit section to `AGENTS.md` (and a `CLAUDE.md` that imports it), and records what it wrote in `.arc42-toolkit/manifest.json`, so `arc42-toolkit update` never overwrites your edits. It requires Node.js 22.12 or later.
 
@@ -59,9 +63,22 @@ The installer copies the `arc42-*` skills into each tool's skills folder, adds a
 | GitHub Copilot | `github-copilot` | `.github/skills/` | `/arc42-section-01` |
 | Any other tool (shared .agents/skills) | `agents` | `.agents/skills/` | `/arc42-section-01` |
 
-Keep your arc42 docs somewhere other than `docs/`? Add `--docs <folder>`. Want the [consistency linter](#consistency-linting) and its GitHub Actions workflow too? Add `--lint --lang <code>`. To have an agent run the installer for you, give it [`install.md`](install.md). Commands and details: [`installer/README.md`](installer/README.md).
+Keep your arc42 docs somewhere other than `docs/`? Add `--docs <folder>`. Want the [consistency linter](#consistency-linting) and its GitHub Actions workflow too? Add `--lint --lang <code>`. `init` remembers these choices for later updates.
 
-The plugins below install the toolkit per user instead.
+Keep the installation current, and check it:
+
+```bash
+npx @msiccdev/arc42-toolkit@latest update
+npx @msiccdev/arc42-toolkit@latest doctor
+```
+
+`update` refreshes the files you haven't changed and writes a `.arc42-toolkit-new` copy beside the ones you have; `--force` overwrites your edits. `doctor` reports missing, edited and outdated files without changing anything.
+
+To have an agent run the installer for you, give it [`install.md`](install.md). All commands and options: [`installer/README.md`](installer/README.md).
+
+**Per-user install (plugins)**
+
+The plugins below install the toolkit for your user account, in every project, instead of per repository.
 
 **Claude Code**
 
@@ -98,13 +115,11 @@ If you open this repository directly in Codex, the repo-local `.agents/skills/` 
 
 **Cursor, Copilot Chat, and other tools**
 
-Clone or copy into your project:
+Use the per-repository installer with `--tools agents`, which puts the skills in the shared `.agents/skills/` folder that many agents read. To copy by hand instead, copy the `skills/` directory to `.agents/skills/` in your project, or clone this repository:
 
 ```bash
 git clone https://github.com/MSiccDev/arc42-toolkit.git
 ```
-
-Or copy `AGENTS.md`, the `skills/` directory, and the `.agents/` symlink into your existing project.
 
 > **Windows / ZIP installs:** If symlinks are unavailable, create a directory junction instead:
 > `mklink /J .agents skills` (Windows CMD) — or simply copy the `skills/` directory to `.agents/`.
@@ -246,15 +261,15 @@ Every skill supports three depth levels. Choose based on your project's needs �
 /arc42-section-01
 ```
 
-Skills are automatically available as slash commands when `AGENTS.md` and the `skills/` directory (with `.agents/` symlink) are in your project.
+Skills are available as slash commands after the per-repository install (`--tools claude`) or the Claude Code plugin.
 
 ### GitHub Copilot
 
 ```
-#arc42-section-01
+/arc42-section-01
 ```
 
-Use in Copilot Chat. Copilot reads `AGENTS.md` for project context automatically.
+Use in Copilot Chat after the per-repository install (`--tools github-copilot`, into `.github/skills/`) or the Copilot CLI plugin. Copilot reads `AGENTS.md` for project context automatically.
 
 ### Cursor
 
@@ -451,6 +466,7 @@ This repository was researched and structured by AI from authoritative arc42 sou
 
 ## Project Status
 
+- **v1.2** — Per-repository installer on npm (`@msiccdev/arc42-toolkit`), with the consistency linter as an option; see [`CHANGELOG.md`](CHANGELOG.md)
 - **v1.0** — Complete arc42 coverage, all 12 sections + review skill
 - **Skills-based** — Migrated to provider-agnostic AGENTS.md + skills standard
 - **Actively maintained** — Regular improvements based on real-world usage
@@ -469,6 +485,10 @@ Migrated from a Copilot-specific prompt library to a provider-agnostic skills to
 - C4 PlantUML diagram generation
 - Cross-section consistency checks
 - Actionable quality checklists
+
+### Per-repository installer — Done
+
+The npm package `@msiccdev/arc42-toolkit` (1.2) installs and updates the skills per repository for Claude Code, Codex, GitHub Copilot and other agents, optionally with the consistency linter and its GitHub Actions workflow. It is released from GitHub with npm trusted publishing.
 
 ### Phase 2: Real-World Validation (Next)
 **Goal:** Battle-test the toolkit on an actual project
