@@ -44,17 +44,13 @@ arc42 is the proven, open-source template for software architecture documentatio
 
 ### 1. Install the toolkit
 
-**Per-repository install (npm)**
-
-Install the skills into a repository, for everyone who works on it and for several AI tools at once. From the repository's root:
+Install the skills into your repository with the installer. Run it from the repository's root; it requires Node.js 22.12 or later:
 
 ```bash
-npx @msiccdev/arc42-toolkit@latest init --tools claude,codex
+npx @msiccdev/arc42-toolkit@latest init
 ```
 
-Without `--tools`, `init` installs for the tools it detects in the repository; `--tools all` installs for every tool below. Commit the result, so everyone who clones the repository has the skills.
-
-The installer copies the `arc42-*` skills into each tool's skills folder, adds a short toolkit section to `AGENTS.md` (and a `CLAUDE.md` that imports it), and records what it wrote in `.arc42-toolkit/manifest.json`, so `arc42-toolkit update` never overwrites your edits. It requires Node.js 22.12 or later.
+`init` installs for the AI tools it detects in the repository. To choose them yourself, add `--tools` with one or more ids from the table, for example `--tools claude,codex`, or `--tools all`. Commit the result, so everyone who clones the repository has the skills.
 
 | Tool | Id | Skills folder | Start a skill |
 | --- | --- | --- | --- |
@@ -62,6 +58,8 @@ The installer copies the `arc42-*` skills into each tool's skills folder, adds a
 | Codex | `codex` | `.agents/skills/` | `$arc42-section-01` |
 | GitHub Copilot | `github-copilot` | `.github/skills/` | `/arc42-section-01` |
 | Any other tool (shared .agents/skills) | `agents` | `.agents/skills/` | `/arc42-section-01` |
+
+The installer copies the `arc42-*` skills into each tool's skills folder, adds a short toolkit section to `AGENTS.md` (and a `CLAUDE.md` that imports it), and records what it wrote in `.arc42-toolkit/manifest.json`, so updates never overwrite your edits.
 
 Keep your arc42 docs somewhere other than `docs/`? Add `--docs <folder>`. Want the [consistency linter](#consistency-linting) and its GitHub Actions workflow too? Add `--lint --lang <code>`. `init` remembers these choices for later updates.
 
@@ -76,9 +74,10 @@ npx @msiccdev/arc42-toolkit@latest doctor
 
 To have an agent run the installer for you, give it [`install.md`](install.md). All commands and options: [`installer/README.md`](installer/README.md).
 
-**Per-user install (plugins)**
+<details>
+<summary><strong>Other ways to install: plugins per user, or by hand</strong></summary>
 
-The plugins below install the toolkit for your user account, in every project, instead of per repository.
+The plugins install the toolkit for your user account, in every project, instead of per repository.
 
 **Claude Code**
 
@@ -86,54 +85,34 @@ The plugins below install the toolkit for your user account, in every project, i
 claude plugin install MSiccDev/arc42-toolkit
 ```
 
-Skills are available as slash commands immediately.
-
 **GitHub Copilot CLI**
-
-```bash
-copilot plugin install arc42-toolkit
-```
-
-If the arc42-toolkit marketplace is not yet registered, add it first:
 
 ```bash
 copilot plugin marketplace add MSiccDev/arc42-toolkit
 copilot plugin install arc42-toolkit
 ```
 
+The first command is needed only once, to register the marketplace.
+
 **OpenAI Codex**
 
-Register the repository as a marketplace source once, then install the plugin from the Codex app:
+Register the repository as a marketplace source once:
 
 ```bash
 codex plugin marketplace add MSiccDev/arc42-toolkit --ref main
 ```
 
-After registration, restart Codex, open **Plugins**, choose the **arc42 Toolkit** marketplace, and install `arc42-toolkit`.
+Then restart Codex, open **Plugins**, choose the **arc42 Toolkit** marketplace, and install `arc42-toolkit`.
 
-If you open this repository directly in Codex, the repo-local `.agents/skills/` symlinks also expose the skills without plugin installation.
+**By hand**
 
-**Cursor, Copilot Chat, and other tools**
+Copy the `arc42-*` folders from this repository's `skills/` directory into your tool's skills folder (see the table above), for example `.agents/skills/`. Inside a clone of this repository, `.agents/skills/` already links to them.
 
-Use the per-repository installer with `--tools agents`, which puts the skills in the shared `.agents/skills/` folder that many agents read. To copy by hand instead, copy the `skills/` directory to `.agents/skills/` in your project, or clone this repository:
-
-```bash
-git clone https://github.com/MSiccDev/arc42-toolkit.git
-```
-
-> **Windows / ZIP installs:** If symlinks are unavailable, create a directory junction instead:
-> `mklink /J .agents skills` (Windows CMD) — or simply copy the `skills/` directory to `.agents/`.
+</details>
 
 ### 2. Start with Section 1
 
-Invoke the skill for your AI tool:
-
-| Tool | Command |
-|------|----------|
-| Claude Code | `/arc42-section-01` |
-| GitHub Copilot Chat | `#arc42-section-01` |
-| Cursor | Reference `skills/arc42-section-01/SKILL.md` in context |
-| Codex | Use `$arc42-section-01` after installing the plugin, or open the repo directly |
+Start the first skill the way the table above shows for your tool: `/arc42-section-01` in Claude Code and GitHub Copilot, `$arc42-section-01` in Codex. In Cursor and other tools without skill commands, reference `.agents/skills/arc42-section-01/SKILL.md` in the chat context.
 
 ### 3. Answer the questions
 
@@ -255,29 +234,29 @@ Every skill supports three depth levels. Choose based on your project's needs �
 
 ## How to Use with AI Tools
 
+Each tool finds the skills where the installer put them (see [Install the toolkit](#1-install-the-toolkit)).
+
 ### Claude Code
+
+Install with `--tools claude` (or the Claude Code plugin), then:
 
 ```
 /arc42-section-01
 ```
-
-Skills are available as slash commands after the per-repository install (`--tools claude`) or the Claude Code plugin.
 
 ### GitHub Copilot
 
+Install with `--tools github-copilot`, which uses `.github/skills/` (or the Copilot CLI plugin), then in Copilot Chat:
+
 ```
 /arc42-section-01
 ```
 
-Use in Copilot Chat after the per-repository install (`--tools github-copilot`, into `.github/skills/`) or the Copilot CLI plugin. Copilot reads `AGENTS.md` for project context automatically.
-
-### Cursor
-
-Open `skills/arc42-section-01/SKILL.md` in the Composer context, or reference it with `@SKILL.md` in chat.
+Copilot reads `AGENTS.md` for project context automatically.
 
 ### Codex
 
-Install the plugin from the Codex marketplace flow above, then invoke skills directly:
+Install with `--tools codex` (or the Codex plugin), then invoke skills directly:
 
 ```text
 $arc42-section-01
@@ -285,7 +264,11 @@ $arc42-review
 $arc42-lint
 ```
 
-If you are working inside a clone of this repository, Codex also discovers the skills through `.agents/skills/` automatically.
+The twelve `arc42-section-*` interviews start only when you name them; `arc42-review` and `arc42-lint` can also be picked by Codex on its own.
+
+### Cursor and other agents
+
+Install with `--tools agents`, which uses the shared `.agents/skills/` folder. Where the tool has no skill commands, reference `.agents/skills/arc42-section-01/SKILL.md` in the chat context (in Cursor, with `@`).
 
 ### ChatGPT / Other LLMs
 
@@ -350,6 +333,8 @@ The arc42 toolkit ships a standalone linter that validates cross-section ID cons
 
 ### Run locally
 
+With `init --lint`, the installer puts the linter in your repository's `scripts/` folder (Python 3.8 or later, standard library only):
+
 ```bash
 # Check docs/ in English (default)
 python scripts/arc42-lint.py
@@ -372,9 +357,7 @@ Exit code `0` = clean, `1` = issues found.
 
 ### GitHub Actions
 
-The easiest way to get the linter and its workflow into your project is the per-repository installer: `npx @msiccdev/arc42-toolkit@latest init --tools <ids> --lint --lang <code>` installs `scripts/arc42-lint.py`, the language files and `.github/workflows/arc42-lint.yml`, set up for your docs folder and language, and `update` keeps them current (see [Install the toolkit](#1-install-the-toolkit) and [`installer/README.md`](installer/README.md)).
-
-Copy `templates/arc42-lint.yml` from this repo to `.github/workflows/arc42-lint.yml` in your project. It runs automatically when files under `docs/**` change.
+Install the linter and its workflow with the installer: `npx @msiccdev/arc42-toolkit@latest init --lint --lang <code>` writes `scripts/arc42-lint.py`, the language files and `.github/workflows/arc42-lint.yml`, set up for your docs folder and language, and `update` keeps them current (see [Install the toolkit](#1-install-the-toolkit) and [`installer/README.md`](installer/README.md)). The workflow runs when files in the docs folder change.
 
 **To copy by hand instead:** copy the entire `scripts/` directory (script + languages) and `templates/arc42-lint.yml` (to `.github/workflows/arc42-lint.yml`) into your repo. No Python dependencies to install — stdlib only.
 

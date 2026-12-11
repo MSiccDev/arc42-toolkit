@@ -16,7 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Eac
 
 | Artifact | Change |
 |---|---|
-| `README.md` | Shows the npm installer throughout: an npm badge, a feature bullet, tool detection and `--tools all`, the `update` and `doctor` commands, `--tools agents` for Cursor and other tools, `/arc42-section-01` for GitHub Copilot as the installer sets it up, and 1.2 in Project Status and the roadmap |
+| `README.md` | The installer is the default way to install: Quick Start leads with `init` (tool detection, `--tools`, `update`, `doctor`), and the plugins and copying by hand move into a collapsed "Other ways to install" section. "How to Use with AI Tools" and the linter's setup start from the installer. Adds an npm badge, a feature bullet, `/arc42-section-01` for GitHub Copilot as the installer sets it up, and 1.2 in Project Status and the roadmap |
+| `AGENTS.md` | The invocation table names the installer and matches it: `/arc42-section-01` for GitHub Copilot, `$arc42-section-01` for Codex, `.agents/skills/` for Cursor and other agents. `.agents/skills/` is described as it is: a folder of symlinks to `skills/`, not a symlink itself (also in `README.md`) |
 
 ---
 

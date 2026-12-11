@@ -15,16 +15,17 @@ Each skill follows the same interactive pattern:
 3. **Iterate** — present the draft, run the quality checklist, and ask what needs refining
 4. **Repeat** until the user is satisfied
 
-Invoke a skill using the slash command for your tool:
+Install the skills into a project with the installer (`npx @msiccdev/arc42-toolkit@latest init`; see `installer/README.md`), then invoke a skill the way your tool does:
 
 | Tool | Invocation |
 |------|-----------|
 | Claude Code | `/arc42-section-01` |
-| GitHub Copilot | `#arc42-section-01` or via Copilot Chat prompts |
-| Codex / ChatGPT | Reference the skill file or paste its content |
-| Cursor | Reference the skill file in composer context |
+| GitHub Copilot | `/arc42-section-01` in Copilot Chat |
+| Codex | `$arc42-section-01` |
+| Cursor and other agents | Reference `.agents/skills/arc42-section-01/SKILL.md` in the chat context |
+| ChatGPT / other LLMs | Paste the skill file's content |
 
-Skills live in `skills/` (canonical source). `.agents/` is a symlink to `skills/` for agent-discovery compatibility. The content is plain markdown — provider-agnostic and usable with any LLM.
+Skills live in `skills/` (canonical source). `.agents/skills/` holds a symlink to each skill in `skills/` for agent-discovery compatibility. The content is plain markdown — provider-agnostic and usable with any LLM.
 
 ## Available Skills
 
@@ -110,7 +111,7 @@ skills/                           # Canonical skill source (agentskills.io spec)
 │   arc42-section-12/SKILL.md     # Glossary
 │   arc42-review/SKILL.md         # Quality Review
 │   arc42-lint/SKILL.md           # Cross-section consistency linter
-.agents/ -> skills/               # Symlink for agent-discovery compatibility
+.agents/skills/                   # Symlinks to each skill, for agent discovery
 scripts/
 │   arc42-lint.py                 # Standalone linter script (stdlib only)
 │   languages/                    # Language definitions (en, de, fr, it, es, pt)
