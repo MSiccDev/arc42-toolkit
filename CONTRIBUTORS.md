@@ -1,6 +1,6 @@
 # Contributors
 
-Thank you to everyone who has contributed to making **Awesome arc42 Copilot** better!
+Thank you to everyone who has contributed to making the **arc42 Toolkit** better!
 
 ---
 
@@ -8,7 +8,7 @@ Thank you to everyone who has contributed to making **Awesome arc42 Copilot** be
 
 **Marco** - [@MSicc](https://github.com/MSicc)
 - Project founder and maintainer
-- Created comprehensive arc42 instruction and prompt system
+- Created the arc42 skills, the consistency linter and the npm installer
 - Quality assurance and arc42 standards compliance
 
 ---
@@ -26,16 +26,16 @@ Thank you to everyone who has contributed to making **Awesome arc42 Copilot** be
 
 We recognize all types of contributions, including:
 
-- 📝 **Documentation** - Improvements to instructions, prompts, and guides
+- 📝 **Documentation** - Improvements to skills and guides
 - 🐛 **Bug Reports** - Identifying issues and inconsistencies
 - 💡 **Ideas & Suggestions** - Feature requests and improvements
 - 🌟 **Examples** - Real-world arc42 documentation samples
-- 🔧 **Code** - Tools, integrations, and automation
-- 🌍 **Translations** - Making arc42-copilot accessible globally
+- 🔧 **Code** - The linter, the installer, integrations, and automation
+- 🌍 **Translations** - Language files for the consistency linter, so it reads arc42 docs in more languages
 - 💬 **Community Support** - Helping others in discussions
 
 Every contribution matters, no matter how small! 🎉
 
 ---
 
-*This file is automatically updated as contributions are merged. GitHub also tracks all contributors automatically on the [Contributors page](../../graphs/contributors).*
+*The maintainer adds contributors here when their contribution is merged. GitHub also lists everyone who has committed to the repository on its [Contributors page](https://github.com/MSiccDev/arc42-toolkit/graphs/contributors).*
