@@ -15,7 +15,8 @@ Thank you to everyone who has contributed to making **Awesome arc42 Copilot** be
 
 ## Contributors
 
-This section will be updated as contributors join the project. We welcome and appreciate all contributions!
+**[@seyfahni](https://github.com/seyfahni)**
+- 🐛 Fixed the `arc42-section-05` frontmatter: quoting its description made it valid YAML, so skill installers no longer skip the skill ([#18](https://github.com/MSiccDev/arc42-toolkit/pull/18), fixing [#16](https://github.com/MSiccDev/arc42-toolkit/issues/16) and [#19](https://github.com/MSiccDev/arc42-toolkit/issues/19))
 
 **Want to be listed here?** See our [Contributing Guide](CONTRIBUTING.md) to get started!
 
